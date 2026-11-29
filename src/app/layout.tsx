@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import "./globals.css";
-import { Navbar } from "@/components/navbar";
+import { AppShell } from "@/components/app-shell";
 
 export const metadata: Metadata = {
   title: "經典繪本｜分齡讀出不同樂趣 - CJ House Lifestyle",
@@ -17,12 +17,8 @@ export default function RootLayout({
     <html lang="zh-Hant">
       <body className="antialiased min-h-screen flex flex-col bg-[#f7f5f1] text-[#37332f]">
         <Suspense fallback={<div className="h-14 border-b border-[#e5e1db] bg-[#f7f5f1] sm:h-16" />}>
-          <Navbar />
+          <AppShell>{children}</AppShell>
         </Suspense>
-        <main className="flex-1">{children}</main>
-        <footer className="border-t border-[#e5e1db] py-8 text-center text-xs text-[#77716b] no-print">
-          <p>© 2026 CJ House Lifestyle. All rights reserved.</p>
-        </footer>
       </body>
     </html>
   );

@@ -26,6 +26,7 @@ export function Navbar() {
   const navItems: { name: string; href: string; badge?: string; active: boolean }[] = [
     { name: "經典繪本", href: "/", active: pathname === "/" },
     { name: "木玩陪玩", href: "/toys", active: pathname.startsWith("/toys") },
+    { name: "童裝選品", href: "/kids-clothes", active: pathname.startsWith("/kids-clothes") },
   ];
 
   return (
