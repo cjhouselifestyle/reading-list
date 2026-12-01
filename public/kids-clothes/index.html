@@ -124,7 +124,7 @@
   <script>
     const products=[
       {sku:'L26041I000343',name:'奶油羊羔絨外套',source:'BANANA J',cat:'外套',categoryLabel:'外套類',price:948,color:'cream',size:'S–M–L–XL–JS',icon:'🧥',tone:1},
-      {sku:'L26257A000406',name:'小熊保暖帽',source:'Atomeme',cat:'配件',categoryLabel:'配件類',price:310,priceOverride:399,color:'beige',size:'Free',icon:'🧢',tone:2},
+      {sku:'L26257A000406',name:'小熊保暖帽',source:'Atomeme',cat:'配件',categoryLabel:'配件類',price:310,priceOverride:390,color:'beige',size:'Free',icon:'🧢',tone:2},
       {sku:'L26257A000410',name:'雲朵輕暖套頭衣',source:'Atomeme',cat:'上衣',cats:['上衣','連身'],categoryLabel:'上衣類 · 連身類',price:665,color:'BROWN',size:'S–M–L–XL',icon:'🧶',tone:3},
       {sku:'L26257A000426',name:'保暖微喇叭褲',source:'Atomeme',cat:'下身',categoryLabel:'下身類',price:411,priceOverride:570,color:'melange',size:'S–M–L–XL',icon:'👖',tone:4},
       {sku:'L26257A000452',name:'柔軟牛仔長褲',source:'Atomeme',cat:'下身',categoryLabel:'下身類',price:640,color:'blue',size:'S–M–L–XL',icon:'👖',tone:5},
@@ -210,7 +210,7 @@
     let filter='全部', query='', sort='default', cartProducts=[], selected=null, modalSelection={color:'',size:''};
     const grid=document.getElementById('productGrid');
     const money=n=>`NT$${(Math.round(Number(n)/10)*10).toLocaleString('zh-TW')}`;
-    const explicitPrices={'32':1250,'33':850,'34':1250,'35':750,'36':690,'37':1050,'38':390,'39':690,'40':750,'41':570,'42':1250,'43':580,'44':450,'45':490,'46':590,'47':980,'48':890,'49':570,'50':390,'51':680,'52':720,'53':670,'54':500,'55':550,'56':1230,'57':950,'58':590,'59':590,'60':590,'61':640,'62':640,'63':1490,'64':530,'65':630,'66':960,'67':550,'68':680,'69':720,'70':450,'71':450,'72':390,'73':380,'74':750,'75':390,'76':550,'77':420,'78':420,'79':390,'80':850,'81':490,'82':480};
+    const explicitPrices={'32':1250,'33':850,'34':1250,'35':750,'36':690,'37':1050,'38':390,'39':690,'40':750,'41':570,'42':1250,'43':580,'44':450,'45':490,'46':590,'47':980,'48':890,'49':570,'50':320,'51':680,'52':720,'53':670,'54':500,'55':550,'56':1230,'57':950,'58':590,'59':590,'60':590,'61':640,'62':640,'63':1490,'64':530,'65':630,'66':960,'67':550,'68':680,'69':720,'70':450,'71':450,'72':390,'73':380,'74':750,'75':390,'76':550,'77':420,'78':420,'79':390,'80':850,'81':490,'82':480};
     const sellingPrice=p=>p.pricePending?0:(explicitPrices[p.no]??p.priceOverride??(p.price+200));
     const priceForSelection=(p,selection={})=>optionOverrides[p.no]?.priceBySize?.[selection.size]??sellingPrice(p);
     const priceLabel=p=>p.pricePending?'待補':(optionOverrides[p.no]?.priceRange?.map(n=>money(n)).join('／')||money(sellingPrice(p)));
