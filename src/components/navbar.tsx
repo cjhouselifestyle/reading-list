@@ -25,12 +25,13 @@ export function Navbar() {
 
   const navItems: { name: string; href: string; badge?: string; active: boolean }[] = [
     { name: "經典繪本", href: "/", active: pathname === "/" },
-    { name: "木玩陪玩", href: "/toys", active: pathname.startsWith("/toys") },
+    { name: "Classic World 經典木玩", href: "/toys", active: pathname.startsWith("/toys") },
+    { name: "PlanToys 教具", href: "/plantoys", active: pathname.startsWith("/plantoys") },
   ];
 
   return (
     <header className="border-b border-[#e5e1db] bg-[#f7f5f1]/95 backdrop-blur-md sticky top-0 z-50 transition-all shadow-xs pt-[env(safe-area-inset-top)]">
-      <div className="max-w-4xl mx-auto px-4 h-14 sm:h-16 flex items-center justify-between">
+      <div className="max-w-6xl mx-auto px-4 h-14 sm:h-16 flex items-center justify-between">
         {/* 左側 Logo 品牌 */}
         <Link href="/" className="flex flex-col">
           <span className="font-bold tracking-wider text-base sm:text-lg text-[#37332f] whitespace-nowrap leading-tight">

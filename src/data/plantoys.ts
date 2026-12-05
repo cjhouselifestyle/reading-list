@@ -1,0 +1,298 @@
+export type PlantoyAge = "18m+" | "24m+" | "36m+";
+
+export type PlantoyItem = {
+  code: string;
+  name: string;
+  age: PlantoyAge;
+  image: string;
+  description: string;
+};
+
+export const PLANTOYS_AGE_ORDER: readonly PlantoyAge[] = ["18m+", "24m+", "36m+"];
+
+export const PLANTOYS: readonly PlantoyItem[] = [
+  {
+    code: "PT4627",
+    name: "滾滾木頭疊疊樂",
+    age: "18m+",
+    image: "https://cdn3.groupbuyforms.tw/upload/images/8050a16a38514128b05a3bedc8338374.jpg",
+    description: "把木頭一個個疊高、推倒，感受重量和聲音的變化。也可以一起數數看，這次疊了幾個。",
+  },
+  {
+    code: "PT2403",
+    name: "幾何形狀分類板",
+    age: "18m+",
+    image: "https://cdn2.groupbuyforms.tw/upload/images/0796b72ea8e04b00a6a1509e629f7571.jpg",
+    description: "把不同形狀放回對的位置，練習觀察大小、形狀和方向。放進去時，可以陪孩子說出「圓形回家了」。",
+  },
+  {
+    code: "PT5401",
+    name: "形狀配對小巴士",
+    age: "18m+",
+    image: "https://cdn2.groupbuyforms.tw/upload/images/v3/54/576/54a64cba728640e1ad70f4a19c8b5201.jpg",
+    description: "把形狀放進巴士，再推著它出發，練習配對和手部控制。可以一路說說巴士要去哪裡、停在哪一站。",
+  },
+  {
+    code: "PT5925",
+    name: "彩色木樁寶盒",
+    age: "18m+",
+    image: "https://cdn2.groupbuyforms.tw/upload/images/vcf/b4/ori/b4d029339c624506800c38665da22247.jpg",
+    description: "把木樁插入、拔出或排成一列，練習抓握和手眼協調。也能一起找找看，哪一個顏色還沒有放回去。",
+  },
+  {
+    code: "PT3673",
+    name: "小農蔬果－紅蔥頭切切樂",
+    age: "24m+",
+    image: "https://cdn4.groupbuyforms.tw/upload/images/vcf/6e/ori/6e60cea1638242349bdb0812b8fb7ac9.jpg",
+    description: "把紅蔥頭切開、再拼回去，練習手部控制和觀察切面。可以一起說「先切開，再放回去」。",
+  },
+  {
+    code: "PT3668",
+    name: "小農蔬果－櫛瓜切切樂",
+    age: "24m+",
+    image: "https://cdn4.groupbuyforms.tw/upload/images/vcf/37/ori/37b1f6b1bb954f00a9044133310ace76.jpg",
+    description: "讓孩子練習把櫛瓜分開、重新接起來，感受切切看的動作。也可以玩買菜、洗菜和做菜的小故事。",
+  },
+  {
+    code: "PT3669",
+    name: "小農蔬果－番茄切切樂",
+    age: "24m+",
+    image: "https://cdn4.groupbuyforms.tw/upload/images/vcf/34/ori/34f3e2af339945579a116f08eaade5ac.jpg",
+    description: "把番茄切成兩半，再把兩片拼回去，練習動作和順序。可以陪孩子說出紅色、圓圓的番茄。",
+  },
+  {
+    code: "PT3670",
+    name: "小農蔬果－彩椒切切樂",
+    age: "24m+",
+    image: "https://cdn4.groupbuyforms.tw/upload/images/vcf/0b/ori/0bd0865a80124bcf9329a9710683d475.jpg",
+    description: "把彩椒拆開、再拼回原來的位置，練習配對和手眼協調。可以一起說說看，今天拿到的是什麼顏色。",
+  },
+  {
+    code: "PT3663",
+    name: "小農蔬果－草莓切切樂",
+    age: "24m+",
+    image: "https://cdn2.groupbuyforms.tw/upload/images/vcf/9c/ori/9c6011b87eee47faab88c89c779323e2.jpg",
+    description: "把草莓切開、拼回去，練習抓握和觀察兩片怎麼合起來。也可以玩「草莓分給誰」的分享遊戲。",
+  },
+  {
+    code: "PT3664",
+    name: "小農蔬果－青蘋果切切樂",
+    age: "24m+",
+    image: "https://cdn2.groupbuyforms.tw/upload/images/vcf/ca/ori/cad6d4dfd1e94980a3188948a0ba240c.jpg",
+    description: "把青蘋果切開再拼回去，感受分開和合起來的變化。可以陪孩子說「綠色的蘋果，拼回去」。",
+  },
+  {
+    code: "PT3665",
+    name: "小農蔬果－檸檬切切樂",
+    age: "24m+",
+    image: "https://cdn2.groupbuyforms.tw/upload/images/vcf/13/ori/133555dc9d34483aa0e17153d7822798.jpg",
+    description: "讓孩子練習把檸檬分開、找回另一半，再拼成完整的水果。也可以聊聊檸檬的顏色和味道。",
+  },
+  {
+    code: "PT3666",
+    name: "小農蔬果－柳橙切切樂",
+    age: "24m+",
+    image: "https://cdn.groupbuyforms.tw/upload/images/vcf/9d/ori/9daf72ce9afd490db3b34c0b718771bc.jpg",
+    description: "把柳橙切片拆開、重新拼回去，練習對準和接合。可以一起玩切水果、端水果給家人的情境。",
+  },
+  {
+    code: "PT3667",
+    name: "小農蔬果－奇異果切切樂",
+    age: "24m+",
+    image: "https://cdn3.groupbuyforms.tw/upload/images/vcf/f7/ori/f78090fe82c64000871c06e123495820.jpg",
+    description: "把奇異果切開、再拼回去，練習觀察形狀和接合的位置。也可以陪孩子找找看，哪一片是另一半。",
+  },
+  {
+    code: "PT3671",
+    name: "小農蔬果－南瓜切切樂",
+    age: "24m+",
+    image: "https://cdn3.groupbuyforms.tw/upload/images/vcf/41/ori/4164991e0f0c4da6a2379430bdb329df.jpg",
+    description: "把南瓜分開再拼好，感受大塊食物的重量和形狀。可以一起說「先切南瓜，再放進鍋子」。",
+  },
+  {
+    code: "PT3672",
+    name: "小農蔬果－蒜頭切切樂",
+    age: "24m+",
+    image: "https://cdn3.groupbuyforms.tw/upload/images/vcf/13/ori/139cd4e041af47b99758ecbca5127668.jpg",
+    description: "把蒜頭分開、再把兩片拼起來，練習小手操作和配對。可以玩「今天要煮什麼」的廚房小故事。",
+  },
+  {
+    code: "PT2612",
+    name: "小主廚－主廚沙拉碗",
+    age: "24m+",
+    image: "https://cdn2.groupbuyforms.tw/upload/images/vcf/b7/ori/b7756a0857fa418c803180fe318affef.jpg",
+    description: "把蔬菜放進碗裡、拌一拌，再分給家人，練習拿取、分配和端送。可以陪孩子說「先放進去，再攪一攪」。",
+  },
+  {
+    code: "PT2614",
+    name: "小主廚－夏日冰品組",
+    age: "24m+",
+    image: "https://cdn2.groupbuyforms.tw/upload/images/vcf/a5/ori/a5a214f40f2040a9ab72f657f374394b.jpg",
+    description: "選一個喜歡的冰品、放上配料，練習做選擇和手眼協調。也可以玩點餐、送餐和一起分享。",
+  },
+  {
+    code: "PT2603",
+    name: "蔬果苗圃",
+    age: "24m+",
+    image: "https://cdn2.groupbuyforms.tw/upload/images/vcf/bb/ori/bb31765bcc4a445e9ecc2813115d97f6.jpg",
+    description: "把蔬果一個個放進苗圃，練習分類、插放和照顧。可以玩澆水、長大、採收的生活小故事。",
+  },
+  {
+    code: "PT2608",
+    name: "小主廚－五彩蔬菜籃",
+    age: "24m+",
+    image: "https://cdn4.groupbuyforms.tw/upload/images/vcf/62/ori/62fb8c221ffb484084b93d59f294d01d.jpg",
+    description: "把不同蔬菜放進籃子、拿出來再分類，練習抓握和觀察顏色。可以一起準備一籃「今天要吃的菜」。",
+  },
+  {
+    code: "PT3627",
+    name: "小主廚－日式壽司組",
+    age: "24m+",
+    image: "https://cdn4.groupbuyforms.tw/upload/images/457441555b5442f48457cf61595e11c7.jpg",
+    description: "把配料放到壽司上、排一排再端出去，練習組合和角色扮演。可以玩點餐，說說看客人想吃哪一個。",
+  },
+  {
+    code: "PT3600",
+    name: "小主廚－切切鮮果盤",
+    age: "24m+",
+    image: "https://cdn2.groupbuyforms.tw/upload/images/1f04b913236244f496a3d4e394deda70.jpg",
+    description: "把水果分開、拼回去，再放到盤子裡，練習順序和手部控制。也可以玩準備水果、邀請家人一起吃。",
+  },
+  {
+    code: "PT3415",
+    name: "小主廚－陽光早餐托盤",
+    age: "24m+",
+    image: "https://cdn4.groupbuyforms.tw/upload/images/abb639c286c6488c8cb8104ee6cc9de9.jpg",
+    description: "把早餐一樣樣放上托盤，再端給家人，練習拿穩、放好和分配。可以陪孩子說「早餐準備好了」。",
+  },
+  {
+    code: "PT5360",
+    name: "彩色餅乾學習組",
+    age: "24m+",
+    image: "https://cdn.groupbuyforms.tw/upload/images/ve/d5/ori/d53743e92b694e3abd8874bacb516969.jpg",
+    description: "把餅乾依照顏色、形狀或大小分一分，練習觀察和分類。也可以玩端點心、請客和輪流分享。",
+  },
+  {
+    code: "PT5468",
+    name: "彩色方塊多元學習組",
+    age: "24m+",
+    image: "https://cdn3.groupbuyforms.tw/upload/images/v5/0d/576/0dcc2ab1bdd7483dbca8b0585ee40a6c.jpg",
+    description: "用方塊疊高、排列和配對，練習手眼協調與觀察規律。可以一起說說看，下一塊想放在哪裡。",
+  },
+  {
+    code: "PT5394",
+    name: "創意齒輪拼圖",
+    age: "24m+",
+    image: "https://cdn4.groupbuyforms.tw/upload/images/vcf/71c4e255fde8446ba565564ebefde42d.jpg",
+    description: "把齒輪放到板子上，轉一轉看它們怎麼一起動。孩子可以反覆試試不同位置，觀察動作和結果。",
+  },
+  {
+    code: "PT4101",
+    name: "平衡仙人掌",
+    age: "24m+",
+    image: "https://cdn2.groupbuyforms.tw/upload/images/ff3020e6953f44869edee8c8913589de.jpg",
+    description: "把仙人掌一片片放上去，練習平衡、抓握和慢慢調整。可以和孩子一起看看，哪一邊需要再放一片。",
+  },
+  {
+    code: "PT5927",
+    name: "積木巧拼寶盒",
+    age: "24m+",
+    image: "https://cdn2.groupbuyforms.tw/upload/images/vcf/0d/ori/0db5888ae62f45908f9de5853abb03a2.jpg",
+    description: "把積木拼起來、拆開再重新組合，練習觀察形狀和空間。可以從簡單的房子、車子開始自由創作。",
+  },
+  {
+    code: "PT5539",
+    name: "小工匠螺絲組",
+    age: "36m+",
+    image: "https://cdn2.groupbuyforms.tw/upload/images/897b3e3963c546a0829f6500c366354e.jpg",
+    description: "用螺絲和工具把零件固定起來，練習雙手分工和手腕控制。可以陪孩子先找對位置，再慢慢轉緊。",
+  },
+  {
+    code: "PT5540",
+    name: "小工匠工具組",
+    age: "36m+",
+    image: "https://cdn2.groupbuyforms.tw/upload/images/aebf9340d3a84b89960e012c016491e9.jpg",
+    description: "拿起槌子、螺絲起子等工具，模仿修理和組裝的工作。可以一起想想看，今天要幫什麼東西做保養。",
+  },
+  {
+    code: "PT5923",
+    name: "巧手穿線寶盒",
+    age: "36m+",
+    image: "https://cdn2.groupbuyforms.tw/upload/images/vcf/eb/ori/ebb212a9d77140669d078d503dc93310.jpg",
+    description: "把線穿過不同的洞，練習雙手協調、專注和空間方向。完成後可以說說看，線走過了哪些地方。",
+  },
+  {
+    code: "PT2602",
+    name: "蔬果種植架",
+    age: "36m+",
+    image: "https://cdn3.groupbuyforms.tw/upload/images/vcf/d3/ori/d36069f7061c4a52af59778e8eaf4249.jpg",
+    description: "把蔬果放進種植架、安排照顧的順序，玩一段從種下到採收的故事。也能一起聊聊植物需要什麼才會長大。",
+  },
+  {
+    code: "PT3451",
+    name: "職業小達人－我是小醫生",
+    age: "36m+",
+    image: "https://cdn4.groupbuyforms.tw/upload/images/8c31fc85d65f454c8fe7d09b6b7da6ac.jpg",
+    description: "用聽診器、溫度計等道具玩看診，練習照顧和描述身體感受。可以讓孩子輪流當醫生、病人和陪伴的大人。",
+  },
+  {
+    code: "PT3493",
+    name: "職業小達人－我是小牙醫",
+    age: "36m+",
+    image: "https://cdn2.groupbuyforms.tw/upload/images/8287f591bfe544c382141381ef78f5c4.jpg",
+    description: "模仿檢查牙齒、刷牙和提醒照顧口腔，練習把生活經驗說出來。可以陪孩子玩一個小小的牙醫診所。",
+  },
+  {
+    code: "PT3487",
+    name: "職業小達人－我是彩妝師",
+    age: "36m+",
+    image: "https://cdn2.groupbuyforms.tw/upload/images/80f40f71fb9048f5becb2ce3db1ba7fc.jpg",
+    description: "用安全的扮演道具幫玩偶準備出門，練習順序、選擇和角色互動。也可以說說看，今天要為誰準備什麼。",
+  },
+  {
+    code: "PT2626",
+    name: "木質娃娃屋－鐵路車站",
+    age: "36m+",
+    image: "https://cdn3.groupbuyforms.tw/upload/images/vcf/62/ori/62cb41a505474169af47bf37efb9d954.jpg",
+    description: "安排火車站裡的人物和列車，玩出發、等待和抵達的故事。孩子可以自己決定誰要去哪裡。",
+  },
+  {
+    code: "PT2627",
+    name: "木質娃娃屋－救援消防站",
+    age: "36m+",
+    image: "https://cdn2.groupbuyforms.tw/upload/images/vcf/dc/ori/dcdc0121fad446538b081caf9ab7b352.jpg",
+    description: "安排消防員、車子和救援任務，練習把人物、地點和事件串起來。可以一起說「先出發，再把大家救出來」。",
+  },
+  {
+    code: "PT2628",
+    name: "木質娃娃屋－鄉村家園",
+    age: "36m+",
+    image: "https://cdn2.groupbuyforms.tw/upload/images/vcf/40/ori/40cd9d4b15c54654b1e3c4055cde2f19.jpg",
+    description: "把家人、家具和日常生活放進小屋裡，練習安排位置和角色對話。可以從起床、吃飯到回家編一段故事。",
+  },
+  {
+    code: "PT2629",
+    name: "木質娃娃屋－溫馨寵物店",
+    age: "36m+",
+    image: "https://cdn2.groupbuyforms.tw/upload/images/vcf/c7/ori/c7c1afe988a24cdca3dc4fbd15233a55.jpg",
+    description: "照顧小動物、安排寵物店的工作，練習觀察需求和輪流扮演。可以一起想想看，今天哪一隻動物需要幫忙。",
+  },
+  {
+    code: "PT2630",
+    name: "木質娃娃屋－悠活農莊",
+    age: "36m+",
+    image: "https://cdn.groupbuyforms.tw/upload/images/vcf/dc/ori/dcc75fd70ca74ec18c0841ba46ee4add.jpg",
+    description: "安排農場裡的人、動物和工作，玩播種、餵食與收成。孩子可以練習說出事情發生的先後順序。",
+  },
+  {
+    code: "PT2631",
+    name: "木質娃娃屋－歐式烘焙坊",
+    age: "36m+",
+    image: "https://cdn4.groupbuyforms.tw/upload/images/vcf/dc/ori/dc5ba928fc4849c4916ee65a97b50940.jpg",
+    description: "在烘焙坊裡準備點心、招呼客人，練習分配、輪流和簡單對話。也可以一起想想看，今天要做哪一種麵包。",
+  },
+];
+
+export function getPlantoysByAge(age: PlantoyAge) {
+  return PLANTOYS.filter((item) => item.age === age);
+}
