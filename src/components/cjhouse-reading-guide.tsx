@@ -1,20 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { ExternalLink, Play, Search, ShoppingCart, Sparkles, Star } from "lucide-react";
+import { ShoppingCart } from "lucide-react";
 import { PICTURE_BOOKS } from "@/data/picture-books";
 import type { Book } from "@/types";
-import moduleStyles from "./cjhouse-reading-guide.module.css";
-
-// The project's Tailwind/Turbopack CSS rule emits this stylesheet with plain
-// class selectors, while the CSS Module runtime can be undefined during the
-// server render. Keep the stylesheet import for bundling and gracefully fall
-// back to the plain class name so the page remains styled in both environments.
-const styles = new Proxy((moduleStyles ?? {}) as Record<string, string>, {
-  get(target, property: string) {
-    return target[property] ?? property;
-  },
-});
+import "./cjhouse-reading-guide.module.css";
 
 const FORM_URL = "https://p2.groupbuyforms.tw/q23h9";
 
@@ -166,15 +156,15 @@ const reviews = [
 // 與瀏覽器第一次 render 使用相同內容，不會造成 hydration mismatch。
 const shuffledReviews = [reviews[2], reviews[4], reviews[1], reviews[3], reviews[0]];
 
+
 function RemoteImage({ src, alt, className }: { src?: string; alt: string; className?: string }) {
-  if (!src) return <div className={`${styles.imagePlaceholder} ${className ?? ""}`}>封面確認中</div>;
+  if (!src) return <div className="product-placeholder">封面確認中</div>;
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={src} alt={alt} loading="lazy" className={className} />;
 }
-
 function CartLink({ label = "前往團購表單" }: { label?: string }) {
   return (
-    <a className={styles.cartLink} href={FORM_URL} target="_blank" rel="noreferrer" aria-label={label} title={label}>
+    <a className="buy-link" href={FORM_URL} target="_blank" rel="noreferrer" aria-label={label} title={label}>
       <ShoppingCart aria-hidden="true" />
     </a>
   );
@@ -205,18 +195,22 @@ function Countdown() {
     return () => window.clearInterval(timer);
   }, []);
 
-  if (!state) return <div className={styles.countdownShell}><span>開團倒數</span><strong>-- 天 -- 時 -- 分 -- 秒</strong></div>;
-  if (state.label === "本團已結束") return <div className={styles.countdownShell}><span>{state.label}</span><strong>謝謝支持 💛</strong></div>;
+  if (state?.label === "本團已結束") {
+    return <div className="countdown-bar"><span className="countdown-label">{state.label}</span><strong className="countdown-ended">謝謝支持 💛</strong></div>;
+  }
+
+  const values = state ? state.values.map((value, index) => index === 0 ? String(value) : String(value).padStart(2, "0")) : ["--", "--", "--", "--"];
+  const labels = ["天", "時", "分", "秒"];
 
   return (
-    <div className={styles.countdownShell} aria-live="polite">
-      <span>{state.label}</span>
-      <div className={styles.countdownUnits}>
-        {["天", "時", "分", "秒"].map((label, index) => (
-          <div className={styles.countdownUnit} key={label}>
-            <strong key={`${label}-${state.values[index]}`} className={styles.flipNumber}>{index === 0 ? state.values[index] : String(state.values[index]).padStart(2, "0")}</strong>
-            <small>{label}</small>
-          </div>
+    <div className="countdown-bar" aria-live="polite">
+      <span className="countdown-label">{state?.label ?? "開團倒數"}</span>
+      <div className="countdown-display">
+        {values.map((value, index) => (
+          <span className="flip-unit" data-unit={labels[index]} key={labels[index]}>
+            <span className="flip-number">{value}</span>
+            <span className="flip-label">{labels[index]}</span>
+          </span>
         ))}
       </div>
     </div>
@@ -224,7 +218,7 @@ function Countdown() {
 }
 
 function inferCategory(book: Book): CategoryKey {
-  const haystack = `${book.name} ${book.series} ${book.cats.join(" ")}`.toLowerCase();
+  const haystack = (book.name + " " + book.series + " " + book.cats.join(" ")).toLowerCase();
   if (/eric|毛毛蟲|brown bear|today is monday/.test(haystack)) return "eric-carle";
   if (/jy books|dear zoo|traveling by|walking through|up up up|cows in the kitchen|five little ducks|wheels on the bus|down in the jungle|dry bones/.test(haystack)) return "jy-books";
   if (/phonics|自然發音|拼音|字母|readers/.test(haystack)) return "phonics";
@@ -265,22 +259,22 @@ const extraCatalog: CjProduct[] = [
 
 function ProductCard({ product }: { product: CjProduct }) {
   return (
-    <article className={styles.productCard}>
-      <div className={styles.productVisual}>
-        {product.discount && <span className={styles.discountBadge}>{product.discount}</span>}
-        {product.lowStock && <span className={styles.lowStockBadge}>數量極低・即將完售</span>}
-        <RemoteImage src={product.image} alt={product.title} className={styles.productImage} />
+    <article className="product-card">
+      <div className="product-art">
+        {product.discount && <span className="product-discount promo-chip">{product.discount}</span>}
+        {product.lowStock && <span className="low-stock-badge">數量極低・即將完售</span>}
+        <RemoteImage src={product.image} alt={product.title} />
       </div>
-      <div className={styles.productBody}>
-        <div className={styles.tagRow}><span>{product.age}</span>{product.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
+      <div className="product-body">
+        <div className="product-tags"><span>{product.age}</span>{product.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
         <h3>{product.title}</h3>
         {product.highlights ? (
           <>
-            <ul className={styles.highlightList}>{product.highlights.map((item) => <li key={item}>{item}</li>)}</ul>
-            <p className={styles.highlightNote}>{product.highlightNote}</p>
+            <ul className="product-highlights">{product.highlights.map((item) => <li key={item}>{item}</li>)}</ul>
+            <p className="product-highlight-note">{product.highlightNote}</p>
           </>
         ) : <p>{product.description}</p>}
-        <div className={styles.productFooter}><strong>{product.price}</strong><CartLink label={`${product.title} 前往團購表單`} /></div>
+        <div className="product-bottom"><strong className="price">{product.price}</strong><CartLink label={product.title + " 前往團購表單"} /></div>
       </div>
     </article>
   );
@@ -288,18 +282,16 @@ function ProductCard({ product }: { product: CjProduct }) {
 
 function BundleCard({ bundle }: { bundle: (typeof bundles)[number] }) {
   return (
-    <article className={styles.bundleCard}>
-      <div className={styles.bundleVisual}>
-        <RemoteImage src={bundle.image} alt={bundle.title} className={styles.bundleImage} />
-        <span className={styles.discountBadge}>{bundle.discount}</span>
-      </div>
-      <div className={styles.bundleBody}>
-        <span className={styles.agePill}>{bundle.age}</span>
+    <a className="bundle-card external-link" href={FORM_URL} target="_blank" rel="noreferrer" aria-label={bundle.title + " 前往套組"}>
+      <RemoteImage src={bundle.image} alt={bundle.title} />
+      <span className="bundle-discount">{bundle.discount}</span>
+      <div className="bundle-card-body">
+        <span className="bundle-age">{bundle.age}</span>
         <h3>{bundle.title}</h3>
-        <ul className={styles.bundleList}>{bundle.items.map((item) => <li key={item}>{item}</li>)}</ul>
-        <div className={styles.bundleFooter}><strong>{bundle.price}</strong><CartLink label={`${bundle.title} 前往套組`} /></div>
+        <ul className="bundle-list">{bundle.items.map((item) => <li key={item}>{item}</li>)}</ul>
+        <div className="bundle-footer"><strong className="bundle-price">{bundle.price}</strong><span className="bundle-cart" aria-hidden="true"><ShoppingCart /></span></div>
       </div>
-    </article>
+    </a>
   );
 }
 
@@ -320,74 +312,190 @@ export default function CjhouseReadingGuide() {
     return catalog.filter((product) => {
       const matchCategory = category === "all" || product.category === category;
       const matchAge = age === "all" || product.age.includes(age);
-      const matchQuery = !normalized || `${product.title} ${product.description} ${product.tags.join(" ")}`.toLowerCase().includes(normalized);
+      const matchQuery = !normalized || (product.title + " " + product.description + " " + product.tags.join(" ")).toLowerCase().includes(normalized);
       return matchCategory && matchAge && matchQuery;
     });
   }, [age, catalog, category, query]);
 
   const ericProducts = catalog.filter((product) => product.category === "eric-carle").slice(0, 4);
+  const reasonSummaries = [
+    "0 歲繪本、科普到學科，英文教材尤其多元",
+    "英文、中文、注音、日文與台語都能選",
+    "普通繪本也能變成專屬點讀書",
+    "細膩收音，陪孩子建立聽力與語感",
+    "故事與音樂放進小卡，隨時都能聽",
+    "歌曲律動融入學習，邊玩邊熟悉語感",
+  ];
 
   return (
-    <div className={styles.page}>
-      <main className={styles.container}>
-        <section className={styles.heroBanner} aria-label="親子點讀閱讀主視覺">
-          <RemoteImage src="/cjhouse/hero-banner.png" alt="繪本、點讀筆與故事小卡的親子閱讀情境" className={styles.heroImage} />
-          <div className={styles.heroBannerCopy}>CJHOUSE × KIDsREAD</div>
+    <main id="top" className="page">
+      <div className="main-container">
+        <section className="hero-banner" aria-label="親子點讀閱讀主視覺">
+          <RemoteImage src="/cjhouse/hero-banner.png" alt="繪本、點讀筆與故事小卡的親子閱讀情境" />
+          <div className="hero-banner-copy">CJHOUSE × KIDsREAD</div>
         </section>
 
-        <section className={styles.eventSection} id="event">
-          <div className={styles.wrap}>
-            <div className={styles.eventCard}>
-              <div className={styles.eventCopy}>
-                <p className={styles.eyebrow}>CJHOUSE × KIDsREAD</p>
-                <h1>我們的命定點讀筆團</h1>
-                <p className={styles.subtitle}>依照孩子的喜好選擇適合的書籍 <span>12/21–12/28</span></p>
-                <p className={styles.meta}>滿 2,000 元免運｜未滿運費 100 元｜無提供拆單服務</p>
-              </div>
+        <section className="event-section" id="event">
+          <div className="wrap">
+            <div className="event-card">
+              <h2>我們的命定點讀筆團</h2>
+              <p className="event-subtitle">依照孩子的喜好選擇適合的書籍 <span className="date-pill">12/21–12/28</span></p>
+              <div className="event-meta"><span>滿 2,000 元免運｜未滿運費 100 元｜無提供拆單服務</span></div>
               <Countdown />
-            </div>
-          </div>
-        </section>
-
-        <section className={styles.whyReview} id="why">
-          <div className={styles.wrap}>
-            <div className={styles.reasonPanel}>
-              <p className={styles.kicker}>WHY KIDsREAD</p>
-              <h2>研究了好久，為什麼我們最後依然選 KIDsREAD？</h2>
-              <div className={styles.reasonGrid}>
-                {reasons.map((reason, index) => (
-                  <article className={styles.reasonCard} key={reason.title}>
-                    <span className={styles.reasonNumber}>{index + 1}</span>
-                    <div><h3>{reason.title}</h3><ul>{reason.items.map((item) => <li key={item}>✓ {item}</li>)}</ul>{reason.note && <strong className={styles.reasonNote}>★★★ {reason.note}</strong>}</div>
-                  </article>
-                ))}
+              <div className="reason-review-grid" id="why">
+                <article className="reason-panel">
+                  <h3>研究了好久，為什麼我們最後依然選 KIDsREAD？</h3>
+                  <div className="reason-infographic">
+                    {reasons.map((reason, index) => (
+                      <div className="reason-note" key={reason.title}>
+                        <strong>{reason.title.replace("非常", "")}</strong>
+                        <small>{reasonSummaries[index]}</small>
+                      </div>
+                    ))}
+                  </div>
+                </article>
+                <article className="review-panel">
+                  <div className="review-stars">★★★★★</div>
+                  <h3>好評推薦</h3>
+                  <p className="review-intro">家長實際使用後的點讀日常，整理成幾則小小分享。</p>
+                  <div className="review-list">
+                    {shuffledReviews.map((review, index) => (
+                      <article className="review-bubble" key={review}>
+                        <span className="review-bubble-label">家長分享 0{index + 1}</span>
+                        <p>{review}</p>
+                      </article>
+                    ))}
+                  </div>
+                </article>
               </div>
             </div>
-            <div className={styles.reviewPanel}>
-              <div className={styles.reviewHeading}><div><div className={styles.stars}><Star fill="currentColor" /> <Star fill="currentColor" /> <Star fill="currentColor" /> <Star fill="currentColor" /> <Star fill="currentColor" /></div><p className={styles.kicker}>REAL FAMILY NOTES</p><h2>好評推薦</h2></div><p>家長實際使用後的點讀日常，整理成幾則小小分享。</p></div>
-              <div className={styles.reviewList}>{shuffledReviews.map((review, index) => <article className={`${styles.reviewBubble} ${index % 2 ? styles.reviewRight : styles.reviewLeft}`} key={review}><span>家長分享</span><p>{review}</p></article>)}</div>
+          </div>
+        </section>
+
+        <section className="bundle-section" id="bundles">
+          <div className="wrap">
+            <h2 className="bundle-section-title">分齡優惠套組</h2>
+            <div className="bundle-grid">{bundles.map((bundle) => <BundleCard key={bundle.title} bundle={bundle} />)}</div>
+          </div>
+        </section>
+
+        <section className="rank-section" id="recommendations">
+          <div className="wrap">
+            <div className="cj-special-head"><h3>✨ CJ特別推薦!!</h3></div>
+            <div className="cj-feature-layout">
+              <div className="cj-recommend-column">
+                <div className="cj-recommend-grid" aria-label="CJ推薦單本書籍">
+                  {recommendations.map((product, index) => (
+                    <article className="cj-recommend-card" key={product.title}>
+                      <div className="cj-recommend-visual">
+                        <RemoteImage src={product.image} alt={product.title} />
+                        <span className="cj-recommend-badge">★ CJ推薦 #{index + 1}</span>
+                      </div>
+                      <div className="cj-recommend-body">
+                        <h4>{product.title}</h4>
+                        <div className="cj-recommend-tags">{product.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
+                        <p>{product.description}</p>
+                        <div className="cj-recommend-footer"><strong className="cj-recommend-price">{product.price}</strong><CartLink label={product.title + " 前往團購表單"} /></div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </div>
+              <div className="cj-demo-wrap">
+                <div className="cj-demo-heading"><h4>示範影片</h4><p>先看實際操作，再挑適合孩子的書。</p></div>
+                <div className="cj-demo-grid" aria-label="商品示範影片">
+                  {videos.map((video) => (
+                    <article className="cj-demo-card" key={video.title}>
+                      <div className="cj-demo-frame"><RemoteImage src={video.image} alt={video.title + " 示範影片預覽"} /><span className="cj-demo-play">▶</span></div>
+                      <strong>{video.title}</strong><small>{video.subtitle}</small>
+                    </article>
+                  ))}
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        <section className={styles.bundleSection} id="bundles">
-          <div className={styles.wrap}><div className={styles.sectionHeading}><div><p className={styles.kicker}>AGE BUNDLES</p><h2>分齡優惠套組</h2></div><p>先依照孩子的年齡與興趣挑選，套組內含點讀筆與主題教材。</p></div><div className={styles.bundleGrid}>{bundles.map((bundle) => <BundleCard key={bundle.title} bundle={bundle} />)}</div></div>
+        <section className="section shop-section" id="shop">
+          <div className="wrap">
+            <div className="section-head"><h2>分類選書</h2></div>
+            <div className="shop-toolbar">
+              <label className="search" aria-label="搜尋商品"><span>⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="搜尋商品名稱（中文或英文）…" /></label>
+            </div>
+            <div className="filter-panel" aria-label="商品篩選">
+              <div className="filter-group">
+                <h3><span>①</span>孩子幾歲？</h3>
+                <div className="filters">
+                  {[{ key: "all", label: "全部年齡" }, { key: "0–2", label: "0–2 歲" }, { key: "2–4", label: "2–4 歲" }, { key: "5+", label: "5 歲以上" }].map((item) => (
+                    <button type="button" className={age === item.key ? "pill active" : "pill"} onClick={() => setAge(item.key)} key={item.key}>{item.label}</button>
+                  ))}
+                </div>
+              </div>
+              <div className="filter-group">
+                <h3><span>②</span>分類</h3>
+                <div className="filters">
+                  {categoryFilters.map((item) => (
+                    <button type="button" key={item.key} className={category === item.key ? "pill active" : "pill"} onClick={() => setCategory(item.key)}>{item.label}</button>
+                  ))}
+                </div>
+              </div>
+            </div>
+            <p className="result-count" aria-live="polite">目前顯示 {filteredProducts.length} 本單品</p>
+            {category === "eric-carle" && (
+              <div className="eric-feature" aria-label="JY Books Eric Carle 爺爺系列">
+                <div className="eric-poster-wrap"><RemoteImage src="/cjhouse/eric-carle-poster.png" alt="JY Books Eric Carle 爺爺系列介紹" className="eric-poster" /></div>
+                <div className="eric-products">
+                  <div className="eric-products-head"><h3>Eric Carle 經典點讀繪本</h3><p>兩欄排列・依年齡挑選</p></div>
+                  <div className="eric-product-grid">
+                    {ericProducts.map((product) => <ProductCard product={{ ...product, highlights: ["The Very Hungry Caterpillar", "Brown Bear, Brown Bear, What Do You See?", "Today Is Monday"], highlightNote: "三本經典一次擁有！" }} key={product.title} />)}
+                  </div>
+                </div>
+              </div>
+            )}
+            <div className="product-grid">
+              {filteredProducts.map((product) => <ProductCard product={product} key={product.title} />)}
+            </div>
+          </div>
         </section>
 
-        <section className={styles.cjSection} id="recommendations">
-          <div className={styles.wrap}><div className={styles.sectionHeading}><div><p className={styles.kicker}>CJ SPECIAL PICKS</p><h2><Sparkles aria-hidden="true" /> CJ特別推薦</h2></div><p>四本從日常開始、很容易和孩子一起玩的點讀好書。</p></div><div className={styles.cjFeatureLayout}><div className={styles.recommendGrid}>{recommendations.map((product, index) => <article className={styles.recommendCard} key={product.title}><div className={styles.recommendVisual}><RemoteImage src={product.image} alt={product.title} className={styles.recommendImage} /><span className={styles.recommendBadge}>★ CJ推薦 #{index + 1}</span></div><div className={styles.recommendBody}><div className={styles.tagRow}><span>{product.age}</span>{product.tags.map((tag) => <span key={tag}>{tag}</span>)}</div><h3>{product.title}</h3><p>{product.description}</p><div className={styles.productFooter}><strong>{product.price}</strong><CartLink label={`${product.title} 前往團購表單`} /></div></div></article>)}</div><div className={styles.videoColumn}><div className={styles.videoHeading}><h3>示範影片</h3><p>先看實際操作，再挑適合孩子的書。</p></div><div className={styles.videoGrid}>{videos.map((video) => <article className={styles.videoCard} key={video.title}><div className={styles.videoThumb}><RemoteImage src={video.image} alt={`${video.title} 示範影片預覽`} className={styles.videoImage} /><span className={styles.playButton}><Play fill="currentColor" /></span></div><strong>{video.title}</strong><small>{video.subtitle}</small></article>)}</div></div></div></div>
+        <section className="section download" id="expand">
+          <div className="wrap">
+            <div className="section-head"><h2>點讀筆擴充</h2></div>
+            <div className="steps">
+              <article className="step"><div className="step-no">1</div><h3>怎麼把音檔放進點讀筆內？</h3><p>下載對應音檔後，依照教材說明存入點讀筆或記憶卡。</p></article>
+              <article className="step"><div className="step-no">2</div><h3>怎麼自己錄音在貼紙上？</h3><p>使用錄音貼紙功能，把爸媽的聲音錄進貼紙裡。</p></article>
+              <article className="step"><div className="step-no">3</div><h3>怎麼找到現成的音檔呢？</h3><p>依商品名稱找到官方音檔與下載入口，之後再補上連結。</p></article>
+            </div>
+            <div className="resource-grid" aria-label="點讀筆擴充影音與連結">
+              <article className="resource-card">
+                <div className="resource-label">官方示範影片</div>
+                <h3>如何新增點讀音檔？</h3>
+                <div className="resource-frame"><iframe src="https://www.youtube.com/embed/KmwIM4ELHJM?rel=0" title="KIDsREAD 如何新增點讀音檔教學" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /></div>
+              </article>
+              <article className="resource-card">
+                <div className="resource-label">CJHOUSE 示範影片</div>
+                <h3>我的點讀筆操作示範</h3>
+                <div className="resource-placeholder" aria-label="自己的錄影待上傳"><strong>影片待上傳</strong><small>之後放入你的錄影</small></div>
+              </article>
+              <article className="resource-card">
+                <div className="resource-label">官方音檔清單</div>
+                <h3>找到現成音檔與下載入口</h3>
+                <p className="resource-copy">依照書名查找對應音檔，開啟試算表查看完整清單。</p>
+                <a className="resource-link" href="https://docs.google.com/spreadsheets/d/1lN4j9oOIauiG-XOGSbBgkRVLflr5rTqA/edit?gid=358290917#gid=358290917" target="_blank" rel="noreferrer">開啟音檔清單</a>
+              </article>
+            </div>
+          </div>
         </section>
 
-        <section className={styles.shopSection} id="shop">
-          <div className={styles.wrap}><div className={styles.sectionHeading}><div><p className={styles.kicker}>BOOK FINDER</p><h2>分類選書</h2></div><p>先用分類縮小範圍，再從單本書開始挑選；圖片與價格以團購頁為準。</p></div><div className={styles.shopToolbar}><label className={styles.searchBox}><Search aria-hidden="true" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="搜尋書名、主題或出版社" /></label><div className={styles.ageFilters}><span>年齡</span>{[{ key: "all", label: "全部" }, { key: "0–2", label: "0–2歲" }, { key: "2–4", label: "2–4歲" }, { key: "5+", label: "5歲以上" }].map((item) => <button type="button" className={age === item.key ? styles.filterActive : styles.filterButton} onClick={() => setAge(item.key)} key={item.key}>{item.label}</button>)}</div></div><div className={styles.categoryScroller}>{categoryFilters.map((item) => <button type="button" key={item.key} className={category === item.key ? styles.categoryActive : styles.categoryButton} onClick={() => setCategory(item.key)}>{item.label}</button>)}</div>{category === "eric-carle" && <div className={styles.ericFeature}><div className={styles.ericPoster}><RemoteImage src="/cjhouse/eric-carle-poster.png" alt="JY Books Eric Carle 爺爺系列介紹" /></div><div><div className={styles.ericHeading}><p className={styles.kicker}>ERIC CARLE CLASSICS</p><h3>艾瑞卡爾經典繪本</h3><p>三本經典一次擁有！</p></div><div className={styles.ericGrid}>{ericProducts.map((product) => <ProductCard product={{ ...product, highlights: ["The Very Hungry Caterpillar", "Brown Bear, Brown Bear, What Do You See?", "Today Is Monday"], highlightNote: "三本經典一次擁有！" }} key={product.title} />)}</div></div></div>}<div className={styles.resultMeta}>目前顯示 {filteredProducts.length} 本單品</div><div className={styles.productGrid}>{filteredProducts.map((product) => <ProductCard product={product} key={product.title} />)}</div></div>
+        <section className="bottom-cta">
+          <div className="wrap bottom-cta-inner">
+            <div><h2>KIDsREAD × CJHOUSE 專屬團購</h2><p>選好商品直接前往表單；回來時會保留剛剛的瀏覽位置。</p></div>
+            <a className="primary-cta external-link" href={FORM_URL} target="_blank" rel="noreferrer">前往下單 →</a>
+          </div>
         </section>
-
-        <section className={styles.expandSection} id="expand">
-          <div className={styles.wrap}><div className={styles.sectionHeading}><div><p className={styles.kicker}>EXPAND YOUR PEN</p><h2>點讀筆擴充</h2></div><p>把點讀筆用進日常，從下載音檔、自己錄音到找到現成資源，都整理在這裡。</p></div><div className={styles.resourceGrid}><article className={styles.resourceCard}><span>1</span><h3>怎麼把音檔放進點讀筆內？</h3><p>下載對應音檔後，依照教材說明存入點讀筆或記憶卡。</p><a href="https://www.youtube.com/embed/KmwIM4ELHJM" target="_blank" rel="noreferrer"><ExternalLink /> 官方示範影片</a></article><article className={styles.resourceCard}><span>2</span><h3>怎麼自己錄音在貼紙上？</h3><p>使用錄音貼紙功能，把爸媽的聲音錄進貼紙裡。</p><span className={styles.pendingLink}>CJHOUSE 示範影片待補</span></article><article className={styles.resourceCard}><span>3</span><h3>怎麼找到現成的音檔呢？</h3><p>依商品名稱找到官方音檔與下載入口，再補上對應連結。</p><a href="https://docs.google.com/spreadsheets/d/1lN4j9oOIauiG-XOGSbBgkRVLflr5rTqA/edit?gid=358290917#gid=358290917" target="_blank" rel="noreferrer"><ExternalLink /> 音檔整理表</a></article></div></div>
-        </section>
-
-        <section className={styles.bottomCta}><div className={styles.wrap}><div><p className={styles.kicker}>READY TO CHOOSE?</p><h2>依照孩子的喜好，挑一套剛剛好的點讀日常。</h2></div><a href={FORM_URL} target="_blank" rel="noreferrer" className={styles.primaryButton}>前往團購表單 <ExternalLink /></a></div></section>
-      </main>
-    </div>
+      </div>
+      <footer><div className="wrap footer-inner"><div className="footer-note"><strong>KIDsREAD × CJHOUSE</strong><br />分類選書依本次團購表整理；價格與庫存以團購表最新資訊為準。</div><div>© CJHOUSE 導購頁</div></div></footer>
+      <a className="floating-cta external-link" href={FORM_URL} target="_blank" rel="noreferrer">前往團購表單</a>
+    </main>
   );
 }
