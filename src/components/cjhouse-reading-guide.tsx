@@ -2,137 +2,35 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { ShoppingCart } from "lucide-react";
-import { PICTURE_BOOKS } from "@/data/picture-books";
-import type { Book } from "@/types";
+import { KIDSREAD_GROUPBUY_URL } from "@/data/groupbuy";
+import {
+  KIDSREAD_BUNDLES,
+  KIDSREAD_CATALOG,
+  KIDSREAD_CATEGORY_FILTERS,
+  KIDSREAD_RECOMMENDATIONS,
+  type KidsReadBundle,
+  type KidsReadCategoryKey,
+  type KidsReadProduct,
+} from "@/data/kidsread";
+import { getKidsReadGroupbuyUrl } from "@/lib/groupbuy";
 import "./cjhouse-reading-guide.module.css";
 
-const FORM_URL = "https://p2.groupbuyforms.tw/q23h9";
+type AgeFilterKey = "all" | "0–2" | "2–4" | "5+";
 
-type CategoryKey =
-  | "all"
-  | "bilingual"
-  | "eng-play"
-  | "phonics"
-  | "jy-books"
-  | "eric-carle"
-  | "eng-story"
-  | "phonetic"
-  | "kididoc"
-  | "zh-play"
-  | "geo-science"
-  | "poetry"
-  | "music";
+const PAGE_SIZE = 8;
 
-type CjProduct = {
-  title: string;
-  description: string;
-  age: string;
-  price: string;
-  image?: string;
-  category: CategoryKey;
-  tags: string[];
-  lowStock?: boolean;
-  discount?: string;
-  highlights?: string[];
-  highlightNote?: string;
-};
-
-const categoryFilters: { key: CategoryKey; label: string }[] = [
-  { key: "all", label: "全部書籍" },
-  { key: "bilingual", label: "雙語／科普" },
-  { key: "eng-play", label: "英文操作／遊戲" },
-  { key: "phonics", label: "自然發音／橋樑" },
-  { key: "jy-books", label: "JY Books" },
-  { key: "eric-carle", label: "JY Books Eric Carle 爺爺系列" },
-  { key: "eng-story", label: "英文繪本／小說" },
-  { key: "phonetic", label: "注音學習" },
-  { key: "kididoc", label: "KiDiDOC 知識書" },
-  { key: "zh-play", label: "中文立體／操作" },
-  { key: "geo-science", label: "地理／科普" },
-  { key: "poetry", label: "古典詩詞" },
-  { key: "music", label: "音樂／有聲卡" },
-];
-
-const bundles = [
-  {
-    age: "0–2 歲",
-    title: "0–2歲幼幼包",
-    image: "https://cdn.groupbuyforms.com/upload/images/vcf/7b/576/7b263075936b4a4e8f8b240a88d28605.jpg",
-    discount: "7.4折",
-    price: "NT$4,180",
-    items: [
-      "點讀筆",
-      "Twinkle, Twinkle, Little Star 兒童經典歌謠有聲書",
-      "NATURE & ME 三語自然聲音書",
-      "經典童謠洞洞書",
-    ],
-  },
-  {
-    age: "2–3 歲",
-    title: "2–3歲小童包",
-    image: "https://cdn.groupbuyforms.com/upload/images/vcf/4a/576/4a289cef6e75434ab41023a073088e67.jpg",
-    discount: "7.9折",
-    price: "NT$3,580",
-    items: [
-      "點讀筆",
-      "Animal Magic 雙語百葉窗書（2冊）",
-      "Flip Flap！色彩 × 形狀認知翻翻書",
-    ],
-  },
-  {
-    age: "3–4 歲",
-    title: "3–4歲中童包",
-    image: "https://cdn.groupbuyforms.com/upload/images/vcf/4d/576/4d563c80206c4fdca80503e6321d544a.jpg",
-    discount: "7.9折",
-    price: "NT$3,680",
-    items: ["點讀筆", "Phonics Cards 自然發音遊戲字卡", "Busy Helpers 找找遊戲翻翻書"],
-  },
-];
-
-const recommendations: CjProduct[] = [
-  {
-    title: "NATURE & ME 三語自然聲音書",
-    description: "用自然聲音與三語內容，陪孩子從生活裡開始認識世界。",
-    age: "0–2 歲",
-    price: "NT$490",
-    category: "bilingual",
-    tags: ["三語聲音書", "自然主題"],
-    image: "https://cdn.groupbuyforms.com/upload/images/vcf/1b/576/1be6c841e5824bda8160635887efdb4d.jpg",
-  },
-  {
-    title: "Jane Foster's 互動硬頁操作書",
-    description: "翻、拉、推的互動機關，讓孩子一邊操作、一邊接觸英文。",
-    age: "0–2 歲",
-    price: "NT$799",
-    category: "eng-play",
-    tags: ["互動硬頁書", "翻拉推機關"],
-    image: "https://cdn.groupbuyforms.com/upload/images/vcf/38/288/38f7af4f7a0b45d9a8c2c49e86eb389f.jpg",
-  },
-  {
-    title: "Look, Find & Slide! 躲貓貓滑塊遊戲書",
-    description: "一邊滑動、一邊找找看，讓孩子在遊戲中發現英文。",
-    age: "0–2 歲",
-    price: "NT$1,100",
-    category: "eng-play",
-    tags: ["滑塊遊戲書", "找找看"],
-    image: "https://cdn.groupbuyforms.com/upload/images/vcf/d2/288/d2ce3af1f7054aa7a065056ebf67185a.jpg",
-  },
-  {
-    title: "Busy Day 找找遊戲翻翻書",
-    description: "翻翻、找找、點讀都有不同音效，讓孩子反覆探索也不無聊。",
-    age: "2–4 歲",
-    price: "NT$760",
-    category: "eng-play",
-    tags: ["找找遊戲", "翻翻書"],
-    image: "https://cdn.groupbuyforms.com/upload/images/vcf/c8/288/c8198d7b3d9249c586a575060d01ecd6.jpg",
-  },
+const ageFilters: { key: AgeFilterKey; label: string }[] = [
+  { key: "all", label: "全部年齡" },
+  { key: "0–2", label: "0–2 歲" },
+  { key: "2–4", label: "2–4 歲" },
+  { key: "5+", label: "5 歲以上" },
 ];
 
 const videos = [
-  { title: "NATURE & ME", subtitle: "三語自然聲音書示範", image: recommendations[0].image },
-  { title: "Jane Foster's", subtitle: "互動硬頁書示範", image: recommendations[1].image },
-  { title: "Look, Find & Slide!", subtitle: "躲貓貓滑塊示範", image: recommendations[2].image },
-  { title: "Busy Day", subtitle: "找找翻翻書示範", image: recommendations[3].image },
+  { title: "NATURE & ME", subtitle: "三語自然聲音書示範", image: KIDSREAD_RECOMMENDATIONS[0].image },
+  { title: "Jane Foster's", subtitle: "互動硬頁書示範", image: KIDSREAD_RECOMMENDATIONS[1].image },
+  { title: "Look, Find & Slide!", subtitle: "躲貓貓滑塊示範", image: KIDSREAD_RECOMMENDATIONS[2].image },
+  { title: "Busy Day", subtitle: "找找翻翻書示範", image: KIDSREAD_RECOMMENDATIONS[3].image },
 ];
 
 const reasons = [
@@ -156,18 +54,10 @@ const reviews = [
 // 與瀏覽器第一次 render 使用相同內容，不會造成 hydration mismatch。
 const shuffledReviews = [reviews[2], reviews[4], reviews[1], reviews[3], reviews[0]];
 
-
 function RemoteImage({ src, alt, className }: { src?: string; alt: string; className?: string }) {
   if (!src) return <div className="product-placeholder">封面確認中</div>;
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={src} alt={alt} loading="lazy" className={className} />;
-}
-function CartLink({ label = "前往團購表單" }: { label?: string }) {
-  return (
-    <a className="buy-link" href={FORM_URL} target="_blank" rel="noreferrer" aria-label={label} title={label}>
-      <ShoppingCart aria-hidden="true" />
-    </a>
-  );
 }
 
 function Countdown() {
@@ -199,7 +89,7 @@ function Countdown() {
     return <div className="countdown-bar"><span className="countdown-label">{state.label}</span><strong className="countdown-ended">謝謝支持 💛</strong></div>;
   }
 
-  const values = state ? state.values.map((value, index) => index === 0 ? String(value) : String(value).padStart(2, "0")) : ["--", "--", "--", "--"];
+  const values = state ? state.values.map((value, index) => (index === 0 ? String(value) : String(value).padStart(2, "0"))) : ["--", "--", "--", "--"];
   const labels = ["天", "時", "分", "秒"];
 
   return (
@@ -217,107 +107,166 @@ function Countdown() {
   );
 }
 
-function inferCategory(book: Book): CategoryKey {
-  const haystack = (book.name + " " + book.series + " " + book.cats.join(" ")).toLowerCase();
-  if (/eric|毛毛蟲|brown bear|today is monday/.test(haystack)) return "eric-carle";
-  if (/jy books|dear zoo|traveling by|walking through|up up up|cows in the kitchen|five little ducks|wheels on the bus|down in the jungle|dry bones/.test(haystack)) return "jy-books";
-  if (/phonics|自然發音|拼音|字母|readers/.test(haystack)) return "phonics";
-  if (/注音/.test(haystack)) return "phonetic";
-  if (/kididoc|知識/.test(haystack)) return "kididoc";
-  if (/立體|操作|西遊記|加斯頓/.test(haystack)) return "zh-play";
-  if (/詩|詩詞|狗店長/.test(haystack)) return "poetry";
-  if (/音樂|童謠|聲音|talking cards/.test(haystack)) return "music";
-  if (/科普|自然|地理|冒險/.test(haystack)) return "bilingual";
-  if (/找找|翻翻|滑塊|互動|遊戲/.test(haystack)) return "eng-play";
-  return "eng-story";
+function parseAgeRange(ageText: string): [number, number] | null {
+  const normalized = ageText.replace(/歲半/g, ".5").replace(/\s+/g, "");
+  const rangeMatch = normalized.match(/(\d+(?:\.\d+)?)[–\-~到至](\d+(?:\.\d+)?)/);
+  if (rangeMatch) {
+    return [Number(rangeMatch[1]), Number(rangeMatch[2])];
+  }
+  const plusMatch = normalized.match(/(\d+(?:\.\d+)?)(?:歲以上|\+|起)/);
+  if (plusMatch) {
+    return [Number(plusMatch[1]), Infinity];
+  }
+  const singleMatch = normalized.match(/(\d+(?:\.\d+)?)/);
+  if (singleMatch) {
+    const num = Number(singleMatch[1]);
+    return [num, num];
+  }
+  return null;
 }
 
-function toCatalogProduct(book: Book): CjProduct {
-  return {
-    title: book.name,
-    description: book.intro || book.highlight,
-    age: book.startAge || "適齡閱讀",
-    price: book.pending ? "依表單" : "團購價",
-    image: book.cover,
-    category: inferCategory(book),
-    tags: book.cats.slice(0, 2),
-  };
+function matchesAgeFilter(productAge: string, selectedAge: AgeFilterKey): boolean {
+  if (selectedAge === "all") return true;
+  const range = parseAgeRange(productAge);
+  if (!range) return false;
+  const [min, max] = range;
+  if (selectedAge === "0–2") return min <= 2 && max >= 0;
+  if (selectedAge === "2–4") return min <= 4 && max >= 2;
+  if (selectedAge === "5+") return max >= 5;
+  return true;
 }
 
-const extraCatalog: CjProduct[] = [
-  ...recommendations,
-  {
-    title: "JY Phonics Readers 自然發音點讀教材",
-    description: "自然發音說唱點讀教材，結合繪本、歌曲與唸謠，循序建立拼讀感。",
-    age: "5 歲以上",
-    price: "NT$4,850",
-    category: "phonics",
-    tags: ["自然發音", "點讀教材"],
-    lowStock: true,
-  },
-];
-
-function ProductCard({ product }: { product: CjProduct }) {
+function ProductCard({ product }: { product: KidsReadProduct }) {
   return (
-    <article className="product-card">
+    <a
+      className="product-card external-link"
+      href={getKidsReadGroupbuyUrl(product.itemId)}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={product.title + " 前往團購頁對應商品"}
+    >
       <div className="product-art">
-        {product.discount && <span className="product-discount promo-chip">{product.discount}</span>}
         {product.lowStock && <span className="low-stock-badge">數量極低・即將完售</span>}
         <RemoteImage src={product.image} alt={product.title} />
       </div>
       <div className="product-body">
-        <div className="product-tags"><span>{product.age}</span>{product.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
-        <h3>{product.title}</h3>
+        <div className="product-tags">
+          <span>{product.age}</span>
+          {product.tags.map((tag) => (
+            <span key={tag}>{tag}</span>
+          ))}
+        </div>
+        <h3 title={product.title}>{product.title}</h3>
         {product.highlights ? (
           <>
-            <ul className="product-highlights">{product.highlights.map((item) => <li key={item}>{item}</li>)}</ul>
+            <ul className="product-highlights">
+              {product.highlights.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
             <p className="product-highlight-note">{product.highlightNote}</p>
           </>
-        ) : <p>{product.description}</p>}
-        <div className="product-bottom"><strong className="price">{product.price}</strong><CartLink label={product.title + " 前往團購表單"} /></div>
+        ) : (
+          <p>{product.description}</p>
+        )}
+        <div className="product-bottom">
+          <span className="product-cta" aria-hidden="true">
+            <ShoppingCart />
+            <span>前往團購頁看商品</span>
+          </span>
+        </div>
       </div>
-    </article>
+    </a>
   );
 }
 
-function BundleCard({ bundle }: { bundle: (typeof bundles)[number] }) {
+function BundleCard({ bundle }: { bundle: KidsReadBundle }) {
   return (
-    <a className="bundle-card external-link" href={FORM_URL} target="_blank" rel="noreferrer" aria-label={bundle.title + " 前往套組"}>
+    <a
+      className="bundle-card external-link"
+      href={getKidsReadGroupbuyUrl(bundle.itemId)}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={bundle.title + " 前往團購頁對應套組"}
+    >
       <RemoteImage src={bundle.image} alt={bundle.title} />
-      <span className="bundle-discount">{bundle.discount}</span>
       <div className="bundle-card-body">
         <span className="bundle-age">{bundle.age}</span>
         <h3>{bundle.title}</h3>
-        <ul className="bundle-list">{bundle.items.map((item) => <li key={item}>{item}</li>)}</ul>
-        <div className="bundle-footer"><strong className="bundle-price">{bundle.price}</strong><span className="bundle-cart" aria-hidden="true"><ShoppingCart /></span></div>
+        <ul className="bundle-list">
+          {bundle.items.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
+        <div className="bundle-footer">
+          <span className="bundle-action">前往團購頁看套組</span>
+          <span className="bundle-cart" aria-hidden="true">
+            <ShoppingCart />
+          </span>
+        </div>
       </div>
     </a>
   );
 }
 
 export default function CjhouseReadingGuide() {
-  const [category, setCategory] = useState<CategoryKey>("all");
-  const [age, setAge] = useState("all");
+  const [category, setCategory] = useState<KidsReadCategoryKey>("all");
+  const [age, setAge] = useState<AgeFilterKey>("all");
   const [query, setQuery] = useState("");
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
-  const catalog = useMemo(() => {
-    const fromBooks = PICTURE_BOOKS.map(toCatalogProduct);
-    const unique = new Map<string, CjProduct>();
-    [...extraCatalog, ...fromBooks].forEach((item) => unique.set(item.title, item));
-    return [...unique.values()];
-  }, []);
+  const catalogByAge = useMemo(() => {
+    return KIDSREAD_CATALOG.filter((product) => matchesAgeFilter(product.age, age));
+  }, [age]);
+
+  const availableCategoryFilters = useMemo(() => {
+    const counts = new Map<KidsReadCategoryKey, number>();
+    catalogByAge.forEach((product) => {
+      counts.set(product.category, (counts.get(product.category) ?? 0) + 1);
+    });
+    return KIDSREAD_CATEGORY_FILTERS.filter((item) => item.key === "all" || (counts.get(item.key) ?? 0) > 0);
+  }, [catalogByAge]);
+
+  const activeCategory: KidsReadCategoryKey = availableCategoryFilters.some((item) => item.key === category)
+    ? category
+    : "all";
 
   const filteredProducts = useMemo(() => {
     const normalized = query.trim().toLowerCase();
-    return catalog.filter((product) => {
-      const matchCategory = category === "all" || product.category === category;
-      const matchAge = age === "all" || product.age.includes(age);
-      const matchQuery = !normalized || (product.title + " " + product.description + " " + product.tags.join(" ")).toLowerCase().includes(normalized);
-      return matchCategory && matchAge && matchQuery;
+    return catalogByAge.filter((product) => {
+      const matchCategory = activeCategory === "all" || product.category === activeCategory;
+      const matchQuery =
+        !normalized ||
+        (product.title + " " + product.description + " " + product.tags.join(" ")).toLowerCase().includes(normalized);
+      return matchCategory && matchQuery;
     });
-  }, [age, catalog, category, query]);
+  }, [activeCategory, catalogByAge, query]);
 
-  const ericProducts = catalog.filter((product) => product.category === "eric-carle").slice(0, 4);
+  const visibleProducts = filteredProducts.slice(0, visibleCount);
+  const remainingCount = Math.max(0, filteredProducts.length - visibleProducts.length);
+
+  const handleAgeChange = (nextAge: AgeFilterKey) => {
+    setAge(nextAge);
+    setVisibleCount(PAGE_SIZE);
+  };
+
+  const handleCategoryChange = (nextCategory: KidsReadCategoryKey) => {
+    setCategory(nextCategory);
+    setVisibleCount(PAGE_SIZE);
+  };
+
+  const handleQueryChange = (nextQuery: string) => {
+    setQuery(nextQuery);
+    setVisibleCount(PAGE_SIZE);
+  };
+
+  const handleResetFilters = () => {
+    setAge("all");
+    setCategory("all");
+    setQuery("");
+    setVisibleCount(PAGE_SIZE);
+  };
+
   const reasonSummaries = [
     "0 歲繪本、科普到學科，英文教材尤其多元",
     "英文、中文、注音、日文與台語都能選",
@@ -374,8 +323,12 @@ export default function CjhouseReadingGuide() {
 
         <section className="bundle-section" id="bundles">
           <div className="wrap">
-            <h2 className="bundle-section-title">分齡優惠套組</h2>
-            <div className="bundle-grid">{bundles.map((bundle) => <BundleCard key={bundle.title} bundle={bundle} />)}</div>
+            <h2 className="bundle-section-title">分齡推薦套組</h2>
+            <div className="bundle-grid">
+              {KIDSREAD_BUNDLES.map((bundle) => (
+                <BundleCard key={bundle.itemId} bundle={bundle} />
+              ))}
+            </div>
           </div>
         </section>
 
@@ -385,19 +338,35 @@ export default function CjhouseReadingGuide() {
             <div className="cj-feature-layout">
               <div className="cj-recommend-column">
                 <div className="cj-recommend-grid" aria-label="CJ推薦單本書籍">
-                  {recommendations.map((product, index) => (
-                    <article className="cj-recommend-card" key={product.title}>
+                  {KIDSREAD_RECOMMENDATIONS.map((product, index) => (
+                    <a
+                      className="cj-recommend-card external-link"
+                      href={getKidsReadGroupbuyUrl(product.itemId)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={product.title + " 前往團購頁對應商品"}
+                      key={product.itemId}
+                    >
                       <div className="cj-recommend-visual">
                         <RemoteImage src={product.image} alt={product.title} />
                         <span className="cj-recommend-badge">★ CJ推薦 #{index + 1}</span>
                       </div>
                       <div className="cj-recommend-body">
                         <h4>{product.title}</h4>
-                        <div className="cj-recommend-tags">{product.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
+                        <div className="cj-recommend-tags">
+                          {product.tags.map((tag) => (
+                            <span key={tag}>{tag}</span>
+                          ))}
+                        </div>
                         <p>{product.description}</p>
-                        <div className="cj-recommend-footer"><strong className="cj-recommend-price">{product.price}</strong><CartLink label={product.title + " 前往團購表單"} /></div>
+                        <div className="cj-recommend-footer">
+                          <span className="cj-recommend-action">前往團購頁看商品</span>
+                          <span className="buy-link" aria-hidden="true">
+                            <ShoppingCart />
+                          </span>
+                        </div>
                       </div>
-                    </article>
+                    </a>
                   ))}
                 </div>
               </div>
@@ -420,41 +389,79 @@ export default function CjhouseReadingGuide() {
           <div className="wrap">
             <div className="section-head"><h2>分類選書</h2></div>
             <div className="shop-toolbar">
-              <label className="search" aria-label="搜尋商品"><span>⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="搜尋商品名稱（中文或英文）…" /></label>
+              <label className="search" aria-label="搜尋商品">
+                <span>⌕</span>
+                <input
+                  value={query}
+                  onChange={(event) => handleQueryChange(event.target.value)}
+                  placeholder="搜尋商品名稱（中文或英文）…"
+                />
+              </label>
             </div>
             <div className="filter-panel" aria-label="商品篩選">
               <div className="filter-group">
                 <h3><span>①</span>孩子幾歲？</h3>
                 <div className="filters">
-                  {[{ key: "all", label: "全部年齡" }, { key: "0–2", label: "0–2 歲" }, { key: "2–4", label: "2–4 歲" }, { key: "5+", label: "5 歲以上" }].map((item) => (
-                    <button type="button" className={age === item.key ? "pill active" : "pill"} onClick={() => setAge(item.key)} key={item.key}>{item.label}</button>
+                  {ageFilters.map((item) => (
+                    <button
+                      type="button"
+                      className={age === item.key ? "pill active" : "pill"}
+                      onClick={() => handleAgeChange(item.key)}
+                      key={item.key}
+                    >
+                      {item.label}
+                    </button>
                   ))}
                 </div>
               </div>
               <div className="filter-group">
                 <h3><span>②</span>分類</h3>
                 <div className="filters">
-                  {categoryFilters.map((item) => (
-                    <button type="button" key={item.key} className={category === item.key ? "pill active" : "pill"} onClick={() => setCategory(item.key)}>{item.label}</button>
+                  {availableCategoryFilters.map((item) => (
+                    <button
+                      type="button"
+                      key={item.key}
+                      className={activeCategory === item.key ? "pill active" : "pill"}
+                      onClick={() => handleCategoryChange(item.key)}
+                    >
+                      {item.label}
+                    </button>
                   ))}
                 </div>
               </div>
             </div>
-            <p className="result-count" aria-live="polite">目前顯示 {filteredProducts.length} 本單品</p>
-            {category === "eric-carle" && (
-              <div className="eric-feature" aria-label="JY Books Eric Carle 爺爺系列">
-                <div className="eric-poster-wrap"><RemoteImage src="/cjhouse/eric-carle-poster.png" alt="JY Books Eric Carle 爺爺系列介紹" className="eric-poster" /></div>
-                <div className="eric-products">
-                  <div className="eric-products-head"><h3>Eric Carle 經典點讀繪本</h3><p>兩欄排列・依年齡挑選</p></div>
-                  <div className="eric-product-grid">
-                    {ericProducts.map((product) => <ProductCard product={{ ...product, highlights: ["The Very Hungry Caterpillar", "Brown Bear, Brown Bear, What Do You See?", "Today Is Monday"], highlightNote: "三本經典一次擁有！" }} key={product.title} />)}
-                  </div>
+            <p className="result-count" aria-live="polite">
+              {filteredProducts.length > visibleProducts.length
+                ? `目前顯示 ${visibleProducts.length} / ${filteredProducts.length} 項品項`
+                : `目前顯示 ${filteredProducts.length} 項品項`}
+            </p>
+            {visibleProducts.length > 0 ? (
+              <>
+                <div className="product-grid">
+                  {visibleProducts.map((product) => (
+                    <ProductCard product={product} key={product.itemId} />
+                  ))}
                 </div>
+                {remainingCount > 0 && (
+                  <div className="load-more-wrap">
+                    <button
+                      type="button"
+                      className="load-more-btn"
+                      onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+                    >
+                      載入更多商品（再顯示 {Math.min(PAGE_SIZE, remainingCount)} 項・剩餘 {remainingCount} 項）
+                    </button>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="empty-state show">
+                <p>找不到符合條件的品項，試試其他關鍵字或重新篩選。</p>
+                <button type="button" className="pill active" onClick={handleResetFilters}>
+                  重設篩選條件
+                </button>
               </div>
             )}
-            <div className="product-grid">
-              {filteredProducts.map((product) => <ProductCard product={product} key={product.title} />)}
-            </div>
           </div>
         </section>
 
@@ -481,7 +488,7 @@ export default function CjhouseReadingGuide() {
                 <div className="resource-label">官方音檔清單</div>
                 <h3>找到現成音檔與下載入口</h3>
                 <p className="resource-copy">依照書名查找對應音檔，開啟試算表查看完整清單。</p>
-                <a className="resource-link" href="https://docs.google.com/spreadsheets/d/1lN4j9oOIauiG-XOGSbBgkRVLflr5rTqA/edit?gid=358290917#gid=358290917" target="_blank" rel="noreferrer">開啟音檔清單</a>
+                <a className="resource-link" href="https://docs.google.com/spreadsheets/d/1lN4j9oOIauiG-XOGSbBgkRVLflr5rTqA/edit?gid=358290917#gid=358290917" target="_blank" rel="noopener noreferrer">開啟音檔清單</a>
               </article>
             </div>
           </div>
@@ -489,13 +496,13 @@ export default function CjhouseReadingGuide() {
 
         <section className="bottom-cta">
           <div className="wrap bottom-cta-inner">
-            <div><h2>KIDsREAD × CJHOUSE 專屬團購</h2><p>選好商品直接前往表單；回來時會保留剛剛的瀏覽位置。</p></div>
-            <a className="primary-cta external-link" href={FORM_URL} target="_blank" rel="noreferrer">前往下單 →</a>
+            <div><h2>KIDsREAD × CJHOUSE 專屬團購</h2><p>點選喜歡的商品可直接跳轉至團購表對應位置。</p></div>
+            <a className="primary-cta external-link" href={KIDSREAD_GROUPBUY_URL} target="_blank" rel="noopener noreferrer">前往團購頁 →</a>
           </div>
         </section>
       </div>
-      <footer><div className="wrap footer-inner"><div className="footer-note"><strong>KIDsREAD × CJHOUSE</strong><br />分類選書依本次團購表整理；價格與庫存以團購表最新資訊為準。</div><div>© CJHOUSE 導購頁</div></div></footer>
-      <a className="floating-cta external-link" href={FORM_URL} target="_blank" rel="noreferrer">前往團購表單</a>
+      <footer><div className="wrap footer-inner"><div className="footer-note"><strong>KIDsREAD × CJHOUSE</strong><br />分類選書依本次團購表整理；最新品項與庫存以團購表為準。</div><div>© CJHOUSE 導購頁</div></div></footer>
+      <a className="floating-cta external-link" href={KIDSREAD_GROUPBUY_URL} target="_blank" rel="noopener noreferrer">前往團購頁</a>
     </main>
   );
 }
