@@ -31,21 +31,27 @@ export default function ReadingListPage() {
   });
 
   // 使用者選取的書單 (IDs) 與每本書選擇的年齡 (1, 2, 3)
-  const [selectedBookIds, setSelectedBookIds] = useState<number[]>([]);
-  const [bookAges, setBookAges] = useState<Record<number, number>>({});
+  const [selectedBookIds, setSelectedBookIds] = useState<number[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const savedIds = localStorage.getItem("cj_selected_books");
+      return savedIds ? JSON.parse(savedIds) : [];
+    } catch {
+      return [];
+    }
+  });
+  const [bookAges, setBookAges] = useState<Record<number, number>>(() => {
+    if (typeof window === "undefined") return {};
+    try {
+      const savedAges = localStorage.getItem("cj_book_ages");
+      return savedAges ? JSON.parse(savedAges) : {};
+    } catch {
+      return {};
+    }
+  });
 
   // 正在查看詳細彈窗的書籍
   const [activeBook, setActiveBook] = useState<Book | null>(null);
-
-  // 初始化：從 LocalStorage 讀取已存的選書紀錄
-  useEffect(() => {
-    try {
-      const savedIds = localStorage.getItem("cj_selected_books");
-      const savedAges = localStorage.getItem("cj_book_ages");
-      if (savedIds) setSelectedBookIds(JSON.parse(savedIds));
-      if (savedAges) setBookAges(JSON.parse(savedAges));
-    } catch {}
-  }, []);
 
   // 狀態變更時自動同步至 LocalStorage
   useEffect(() => {
