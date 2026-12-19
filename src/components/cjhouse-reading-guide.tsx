@@ -768,9 +768,11 @@ export default function CjhouseReadingGuide() {
                   </div>
                 </article>
                 <article className="review-panel">
-                  <div className="review-stars">★★★★★</div>
-                  <h3>好評推薦</h3>
-                  <p className="review-intro">家長實際使用後的點讀日常，整理成幾則小小分享。</p>
+                  <div className="section-intro">
+                    <div className="section-stars">★★★★★</div>
+                    <h3>好評推薦</h3>
+                    <p>家長實際使用後的點讀日常，整理成幾則小小分享。</p>
+                  </div>
                   <div className="review-list">
                     {shuffledReviews.map((review, index) => (
                       <article className="review-bubble" key={review}>
@@ -787,14 +789,22 @@ export default function CjhouseReadingGuide() {
 
         <section className="bundle-section" id="bundles">
           <div className="wrap">
-            <h2 className="bundle-section-title">分齡優惠套組</h2>
+            <div className="section-intro bundle-section-intro">
+              <div className="section-stars">★★★★★</div>
+              <h2>分齡優惠套組</h2>
+              <p>套組優惠74折起！不知道要選什麼一起帶走超划算！</p>
+            </div>
             <div className="bundle-grid">{bundles.map((bundle) => <BundleCard key={bundle.title} bundle={bundle} />)}</div>
           </div>
         </section>
 
         <section className="rank-section" id="recommendations">
           <div className="wrap">
-            <div className="cj-special-head"><h3>✨ CJ特別推薦!!</h3></div>
+            <div className="section-intro cj-special-head">
+              <div className="section-stars">★★★★★</div>
+              <h3>CJ特別推薦</h3>
+              <p>我們特別選了自己喜歡的風格＋適合歐里程度的幾本書，經過幾個月的使用，歐里也很喜歡！</p>
+            </div>
             <div className="cj-feature-layout">
               <div className="cj-recommend-column">
                 <div className="cj-recommend-grid" aria-label="CJ推薦單本書籍">
@@ -819,7 +829,7 @@ export default function CjhouseReadingGuide() {
                 </div>
               </div>
               <div className="cj-demo-wrap">
-                <div className="cj-demo-heading"><h4>示範影片</h4><p>我們特別選了自己喜歡的風格＋適合歐里程度的幾本書，經過幾個月的使用，歐里也很喜歡！</p></div>
+                <div className="cj-demo-heading"><h4>示範影片</h4></div>
                 <div className="cj-demo-grid" aria-label="商品示範影片">
                   {videos.map((video) => (
                     <article className="cj-demo-card" key={video.title}>
