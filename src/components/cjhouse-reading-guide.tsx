@@ -771,9 +771,9 @@ export default function CjhouseReadingGuide() {
                   </div>
                 </article>
                 <article className="review-panel">
-                  <div className="section-intro">
+                  <div className="section-intro unified-section-intro">
                     <div className="section-stars">★★★★★</div>
-                    <h3>好評推薦</h3>
+                    <h3 className="section-intro-title">好評推薦</h3>
                     <p>家長實際使用後的點讀日常，整理成幾則小小分享。</p>
                   </div>
                   <div className="review-list">
@@ -792,9 +792,9 @@ export default function CjhouseReadingGuide() {
 
         <section className="bundle-section" id="bundles">
           <div className="wrap">
-            <div className="section-intro bundle-section-intro">
+            <div className="section-intro unified-section-intro">
               <div className="section-stars">★★★★★</div>
-              <h2>分齡優惠套組</h2>
+              <h2 className="section-intro-title">分齡優惠套組</h2>
               <p>套組優惠74折起！不知道要選什麼一起帶走超划算！</p>
             </div>
             <div className="bundle-grid">{bundles.map((bundle) => <BundleCard key={bundle.title} bundle={bundle} />)}</div>
@@ -803,9 +803,9 @@ export default function CjhouseReadingGuide() {
 
         <section className="rank-section" id="recommendations">
           <div className="wrap">
-            <div className="section-intro cj-special-head">
+            <div className="section-intro unified-section-intro">
               <div className="section-stars">★★★★★</div>
-              <h3>CJ特別推薦</h3>
+              <h3 className="section-intro-title">CJ特別推薦</h3>
               <p>我們特別選了自己喜歡的風格＋適合歐里程度的幾本書，經過幾個月的使用，歐里也很喜歡！</p>
             </div>
             <div className="cj-feature-layout">
