@@ -257,8 +257,8 @@ const videos = [
 ];
 
 const recordingVideos = [
-  { title: "單層貼紙錄音", subtitle: "單層貼紙錄音示範", videoSrc: "/cjhouse/videos/kidsread-recording-sticker-guide.mp4" },
-  { title: "多層貼紙錄音", subtitle: "多層貼紙錄音示範", videoSrc: "/cjhouse/videos/kidsread-multilayer-recording-guide.mp4" },
+  { title: "單層貼紙錄音", subtitle: "單層貼紙錄音示範", image: "/cjhouse/videos/kidsread-recording-sticker-guide-poster.png", videoSrc: "/cjhouse/videos/kidsread-recording-sticker-guide.mp4" },
+  { title: "多層貼紙錄音", subtitle: "多層貼紙錄音示範", image: "/cjhouse/videos/kidsread-multilayer-recording-guide-poster.png", videoSrc: "/cjhouse/videos/kidsread-multilayer-recording-guide.mp4" },
 ];
 
 const reasons = [
@@ -832,7 +832,6 @@ export default function CjhouseReadingGuide() {
                 </div>
               </div>
               <div className="cj-demo-wrap">
-                <div className="cj-demo-heading"><h4>示範影片</h4></div>
                 <div className="cj-demo-grid" aria-label="商品示範影片">
                   {videos.map((video) => (
                     <article className="cj-demo-card" key={video.title}>
@@ -927,7 +926,7 @@ export default function CjhouseReadingGuide() {
                   <div className="recording-demo-grid" aria-label="錄音貼紙示範影片">
                     {recordingVideos.map((video) => (
                       <article className="recording-demo" key={video.title}>
-                        <video className="resource-video" controls playsInline preload="metadata" aria-label={video.title}>
+                        <video className="resource-video" controls playsInline preload="metadata" poster={video.image} aria-label={video.title}>
                           <source src={video.videoSrc} type="video/mp4" />
                         </video>
                         <strong>{video.title}</strong>
