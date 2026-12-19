@@ -646,3 +646,77 @@ h2 { font-size: clamp(1.55rem, 3.1vw, 2.5rem); }
 .page .product-highlights li::before, .page .cj-recommend-highlights li::before, .page .bundle-list li::before { font-weight: 700; }
 .page .reason-number, .page .step-no { font-size: 12px !important; font-weight: 700 !important; }
 .page .product-body h3, .page .cj-recommend-card h4, .page .bundle-card h3, .page .resource-card h3, .page .step h3, .page .eric-products-head h3 { font-size: 14px !important; font-weight: 700 !important; }
+
+/* Mobile layout: keep the page breathable and prevent the hero metadata from colliding. */
+.product-show-more {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  background: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+@media (max-width: 620px) {
+  .page { overflow-x: hidden; }
+  .main-container { width: calc(100% - 32px); }
+  .main-container > .wrap,
+  .main-container > section > .wrap { width: calc(100% - 24px); }
+
+  .event-card { padding-inline: 0; }
+  .event-card h2,
+  .event-subtitle,
+  .event-meta { padding-right: 0; }
+  .event-card h2 { white-space: normal; }
+  .event-subtitle,
+  .event-meta { overflow: visible; white-space: normal; }
+  .event-countdown-stack {
+    position: static;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0 18px;
+  }
+  .event-countdown-stack .date-pill { margin: 0; white-space: nowrap; }
+  .event-countdown-stack .countdown-bar {
+    position: static;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+    transform: none;
+  }
+  .countdown-display { justify-content: flex-end; gap: 2px; }
+  .countdown-label { font-size: 10px !important; }
+  .flip-number { padding: 3px 4px; font-size: 18px; }
+  .flip-label { font-size: 10px !important; }
+
+  .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .product-grid.is-collapsed > .product-card:nth-child(n + 9) { display: none; }
+  .product-show-more { display: inline-flex; }
+  .product-card { min-width: 0; }
+  .product-art { min-height: 112px; padding: 8px; }
+  .product-body { padding: 10px; }
+  .product-body h3 { overflow-wrap: anywhere; }
+  .product-body p { margin-bottom: 10px; }
+  .product-highlights { gap: 3px; }
+
+  .download-pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .download-pair { grid-template-rows: auto auto; gap: 8px; }
+  .download-pair .step,
+  .download-pair .resource-card { min-width: 0; padding: 10px; }
+  .download-pair .step-no { width: 30px; height: 30px; margin-bottom: 10px; }
+  .download-pair .step h3,
+  .download-pair .resource-card h3 { overflow-wrap: anywhere; white-space: normal; }
+  .download-pair .step p,
+  .download-pair .resource-copy { overflow-wrap: anywhere; }
+  .download-pair .resource-frame { border-radius: 9px; }
+  .recording-demo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .recording-demo .resource-video { border-radius: 9px; }
+}

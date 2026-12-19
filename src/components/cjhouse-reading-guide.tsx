@@ -703,6 +703,9 @@ export default function CjhouseReadingGuide() {
   const [category, setCategory] = useState<CategoryKey>("all");
   const [age, setAge] = useState("all");
   const [query, setQuery] = useState("");
+  const [expandedFilterKey, setExpandedFilterKey] = useState<string | null>(null);
+  const filterKey = `${age}|${category}|${query}`;
+  const productsExpanded = expandedFilterKey === filterKey;
 
   const catalog = useMemo(() => {
     const unique = new Map<string, CjProduct>();
@@ -887,9 +890,19 @@ export default function CjhouseReadingGuide() {
                 </div>
               </div>
             )}
-            <div className="product-grid">
+            <div className={`product-grid${productsExpanded ? " is-expanded" : " is-collapsed"}`}>
               {filteredProducts.map((product) => <ProductCard product={product} key={product.title} />)}
             </div>
+            {filteredProducts.length > 8 && (
+              <button
+                className="product-show-more"
+                type="button"
+                onClick={() => setExpandedFilterKey(productsExpanded ? null : filterKey)}
+                aria-expanded={productsExpanded}
+              >
+                {productsExpanded ? "收合書籍" : "查看更多書籍"}
+              </button>
+            )}
             {filteredProducts.length === 0 && <p className="empty-results">找不到符合的書，換個中文、英文或分類關鍵字試試看。</p>}
           </div>
         </section>
@@ -898,25 +911,14 @@ export default function CjhouseReadingGuide() {
           <div className="wrap">
             <div className="section-head"><h2>點讀筆擴充</h2></div>
             <div className="download-pairs" aria-label="點讀筆擴充教學">
-              <div className="download-pair-stack">
-                <article className="download-pair">
-                  <div className="step"><div className="step-no">1</div><h3>怎麼把音檔放進點讀筆內？</h3><p>下載對應音檔後，依照教材說明存入點讀筆或記憶卡。</p></div>
-                  <div className="resource-card">
-                    <div className="resource-label">官方示範影片</div>
-                    <h3>如何新增點讀音檔？</h3>
-                    <div className="resource-frame"><iframe src="https://www.youtube.com/embed/KmwIM4ELHJM?rel=0" title="KIDsREAD 如何新增點讀音檔教學" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /></div>
-                  </div>
-                </article>
-                <article className="download-pair">
-                  <div className="step"><div className="step-no">3</div><h3>怎麼找到現成的音檔呢？</h3><p>依商品名稱找到官方音檔與下載入口，之後再補上連結。</p></div>
-                  <div className="resource-card">
-                    <div className="resource-label">官方音檔清單</div>
-                    <h3>找到現成音檔與下載入口</h3>
-                    <p className="resource-copy">依照書名查找對應音檔，開啟試算表查看完整清單。</p>
-                    <a className="resource-link" href="https://docs.google.com/spreadsheets/d/1lN4j9oOIauiG-XOGSbBgkRVLflr5rTqA/edit?gid=358290917#gid=358290917" target="_blank" rel="noreferrer">開啟音檔清單</a>
-                  </div>
-                </article>
-              </div>
+              <article className="download-pair">
+                <div className="step"><div className="step-no">1</div><h3>怎麼把音檔放進點讀筆內？</h3><p>下載對應音檔後，依照教材說明存入點讀筆或記憶卡。</p></div>
+                <div className="resource-card">
+                  <div className="resource-label">官方示範影片</div>
+                  <h3>如何新增點讀音檔？</h3>
+                  <div className="resource-frame"><iframe src="https://www.youtube.com/embed/KmwIM4ELHJM?rel=0" title="KIDsREAD 如何新增點讀音檔教學" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /></div>
+                </div>
+              </article>
               <article className="download-pair download-pair-recording">
                 <div className="step"><div className="step-no">2</div><h3>怎麼自己錄音在貼紙上？</h3><p>使用錄音貼紙功能，把爸媽的聲音錄進貼紙裡。</p></div>
                 <div className="resource-card">
@@ -933,6 +935,15 @@ export default function CjhouseReadingGuide() {
                       </article>
                     ))}
                   </div>
+                </div>
+              </article>
+              <article className="download-pair">
+                <div className="step"><div className="step-no">3</div><h3>怎麼找到現成的音檔呢？</h3><p>依商品名稱找到官方音檔與下載入口，之後再補上連結。</p></div>
+                <div className="resource-card">
+                  <div className="resource-label">官方音檔清單</div>
+                  <h3>找到現成音檔與下載入口</h3>
+                  <p className="resource-copy">依照書名查找對應音檔，開啟試算表查看完整清單。</p>
+                  <a className="resource-link" href="https://docs.google.com/spreadsheets/d/1lN4j9oOIauiG-XOGSbBgkRVLflr5rTqA/edit?gid=358290917#gid=358290917" target="_blank" rel="noreferrer">開啟音檔清單</a>
                 </div>
               </article>
             </div>
