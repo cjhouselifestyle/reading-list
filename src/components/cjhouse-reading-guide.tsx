@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { ShoppingCart } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Play, ShoppingCart, X } from "lucide-react";
 import { kidsreadFormCatalog } from "../data/kidsread-form-catalog";
 import "./cjhouse-reading-guide.css";
 
@@ -265,7 +265,7 @@ const reasons = [
   { title: "教材資源非常豐富", items: ["合作出版社多元", "0 歲繪本", "科普讀物", "學科教材"], note: "英文教材尤其豐富" },
   { title: "支援多種語言", items: ["美式英語", "繁體中文", "注音", "日文", "台語"] },
   { title: "錄音貼紙超實用", items: ["普通繪本也能變成點讀書", "同一張貼紙裡可有英中文爸媽音"] },
-  { title: "音質清楚、收音細膩", items: ["建立聽力與語感", "清楚自然聲音很重要"] },
+  { title: "音質清楚細膩", items: ["建立聽力與語感", "清楚自然聲音很重要"] },
   { title: "外出攜帶很方便", items: ["故事音樂放進點讀小卡", "搭車、吃飯、旅行隨點隨聽"] },
   { title: "教材融入音樂", items: ["歌曲律動學習前的教材", "邊玩邊熟悉語感"] },
 ];
@@ -704,8 +704,53 @@ export default function CjhouseReadingGuide() {
   const [age, setAge] = useState("all");
   const [query, setQuery] = useState("");
   const [expandedFilterKey, setExpandedFilterKey] = useState<string | null>(null);
+  const [activeBundleIndex, setActiveBundleIndex] = useState(0);
+  const [activeVideo, setActiveVideo] = useState<(typeof videos)[number] | null>(null);
+  const bundleGridRef = useRef<HTMLDivElement | null>(null);
   const filterKey = `${age}|${category}|${query}`;
   const productsExpanded = expandedFilterKey === filterKey;
+
+  useEffect(() => {
+    if (!activeVideo) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setActiveVideo(null);
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [activeVideo]);
+
+  const handleBundleScroll = () => {
+    const container = bundleGridRef.current;
+    if (!container) return;
+    const cards = Array.from(container.children) as HTMLElement[];
+    if (!cards.length) return;
+    const scrollCenter = container.scrollLeft + container.clientWidth / 2;
+    let closestIndex = 0;
+    let minDistance = Infinity;
+    cards.forEach((card, index) => {
+      const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+      const distance = Math.abs(cardCenter - scrollCenter);
+      if (distance < minDistance) {
+        minDistance = distance;
+        closestIndex = index;
+      }
+    });
+    setActiveBundleIndex(closestIndex);
+  };
+
+  const scrollToBundle = (index: number) => {
+    const container = bundleGridRef.current;
+    if (!container) return;
+    const target = container.children[index] as HTMLElement | undefined;
+    if (!target) return;
+    target.scrollIntoView({ behavior: "smooth", inline: "start", block: "nearest" });
+    setActiveBundleIndex(index);
+  };
 
   const catalog = useMemo(() => {
     const unique = new Map<string, CjProduct>();
@@ -751,13 +796,17 @@ export default function CjhouseReadingGuide() {
         <section className="event-section" id="event">
           <div className="wrap">
             <div className="event-card">
-              <h2>我們的命定點讀筆團</h2>
-              <p className="event-subtitle">依照孩子的喜好選擇適合的書籍</p>
-              <div className="event-meta"><span>滿 2,000 元免運｜未滿運費 100 元｜無提供拆單服務</span></div>
-              <div className="event-countdown-stack">
-                <span className="date-pill">12/21–12/28</span>
-                <Countdown />
+              <div className="event-head-row">
+                <div className="event-head-copy">
+                  <h2>我們的命定點讀筆團</h2>
+                  <p className="event-subtitle">依照孩子的喜好選擇適合的書籍</p>
+                </div>
+                <div className="event-countdown-stack">
+                  <span className="date-pill">12/21–12/28</span>
+                  <Countdown />
+                </div>
               </div>
+              <div className="event-meta"><span>滿 2,000 元免運｜未滿運費 100 元｜無提供拆單服務</span></div>
               <div className="reason-review-grid" id="why">
                 <article className="reason-panel">
                   <h3>研究了好久，為什麼我們最後依然選 KIDsREAD？</h3>
@@ -772,8 +821,10 @@ export default function CjhouseReadingGuide() {
                 </article>
                 <article className="review-panel">
                   <div className="section-intro unified-section-intro">
-                    <div className="section-stars">★★★★★</div>
-                    <h3 className="section-intro-title">好評推薦</h3>
+                    <div className="section-title-row">
+                      <h3 className="section-intro-title">好評推薦</h3>
+                      <span className="section-stars" aria-label="五星好評">★★★★★</span>
+                    </div>
                     <p>家長實際使用後的點讀日常，整理成幾則小小分享。</p>
                   </div>
                   <div className="review-list">
@@ -793,62 +844,73 @@ export default function CjhouseReadingGuide() {
         <section className="bundle-section" id="bundles">
           <div className="wrap">
             <div className="section-intro unified-section-intro">
-              <div className="section-stars">★★★★★</div>
               <h2 className="section-intro-title">分齡優惠套組</h2>
               <p>套組優惠74折起！不知道要選什麼一起帶走超划算！</p>
             </div>
-            <div className="bundle-grid">{bundles.map((bundle) => <BundleCard key={bundle.title} bundle={bundle} />)}</div>
+            <div
+              className="bundle-grid"
+              ref={bundleGridRef}
+              onScroll={handleBundleScroll}
+              aria-label="分齡優惠套組列表，手機版可左右滑動切換"
+            >
+              {bundles.map((bundle) => <BundleCard key={bundle.title} bundle={bundle} />)}
+            </div>
+            <div className="bundle-swiper-dots" role="tablist" aria-label="切換分齡優惠套組">
+              {bundles.map((bundle, index) => (
+                <button
+                  key={bundle.title}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeBundleIndex === index}
+                  aria-label={`查看 ${bundle.title}`}
+                  className={activeBundleIndex === index ? "bundle-dot is-active" : "bundle-dot"}
+                  onClick={() => scrollToBundle(index)}
+                />
+              ))}
+            </div>
           </div>
         </section>
 
         <section className="rank-section" id="recommendations">
           <div className="wrap">
             <div className="section-intro unified-section-intro">
-              <div className="section-stars">★★★★★</div>
               <h3 className="section-intro-title">CJ特別推薦</h3>
               <p>我們特別選了自己喜歡的風格＋適合歐里程度的幾本書，經過幾個月的使用，歐里也很喜歡！</p>
             </div>
-            <div className="cj-feature-layout">
-              <div className="cj-recommend-column">
-                <div className="cj-recommend-grid" aria-label="CJ推薦單本書籍">
-                  {recommendations.map((product, index) => (
-                    <article className="cj-recommend-card" key={product.title}>
-                      <div className="cj-recommend-visual">
-                        <RemoteImage src={product.image} alt={product.title} />
-                        <span className="cj-recommend-badge">★ CJ推薦 #{index + 1}</span>
-                      </div>
-                      <div className="cj-recommend-body">
-                        <h4>{product.title}</h4>
-                        <div className="cj-recommend-tags"><span>{product.age}</span>{product.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
-                        {product.highlights ? (
-                          <ul className="cj-recommend-highlights">
-                            {product.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}
-                          </ul>
-                        ) : <p>{product.description}</p>}
-                        <div className="cj-recommend-footer"><CartLink label={product.title + " 前往團購表單"} /></div>
-                      </div>
-                    </article>
-                  ))}
-                </div>
-              </div>
-              <div className="cj-demo-wrap">
-                <div className="cj-demo-grid" aria-label="商品示範影片">
-                  {videos.map((video) => (
-                    <article className="cj-demo-card" key={video.title}>
-                      <div className="cj-demo-frame">
-                        {video.videoSrc ? (
-                          <video controls playsInline preload="metadata" poster={video.image} aria-label={video.title + " 示範影片"}>
-                            <source src={video.videoSrc} type="video/mp4" />
-                          </video>
-                        ) : (
-                          <><RemoteImage src={video.image} alt={video.title + " 示範影片預覽"} /><span className="cj-demo-play">▶</span></>
+            <div className="cj-recommend-grid" aria-label="CJ推薦單本書籍">
+              {recommendations.map((product, index) => {
+                const demoVideo = videos[index];
+                return (
+                  <article className="cj-recommend-card" key={product.title}>
+                    <div className="cj-recommend-visual">
+                      <RemoteImage src={product.image} alt={product.title} />
+                      <span className="cj-recommend-badge">★ CJ推薦 #{index + 1}</span>
+                    </div>
+                    <div className="cj-recommend-body">
+                      <h4>{product.title}</h4>
+                      <div className="cj-recommend-tags"><span>{product.age}</span>{product.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>
+                      {product.highlights ? (
+                        <ul className="cj-recommend-highlights">
+                          {product.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}
+                        </ul>
+                      ) : <p>{product.description}</p>}
+                      <div className="cj-recommend-footer">
+                        {demoVideo && (
+                          <button
+                            type="button"
+                            className="cj-video-trigger"
+                            onClick={() => setActiveVideo(demoVideo)}
+                          >
+                            <Play aria-hidden="true" />
+                            <span>點我看示範影片</span>
+                          </button>
                         )}
+                        <CartLink label={product.title + " 前往團購表單"} productTitle={product.title} />
                       </div>
-                      <strong>{video.title}</strong><small>{video.subtitle}</small>
-                    </article>
-                  ))}
-                </div>
-              </div>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -909,20 +971,35 @@ export default function CjhouseReadingGuide() {
         <section className="section download" id="expand">
           <div className="wrap">
             <div className="section-head"><h2>點讀筆擴充</h2></div>
-            <div className="download-pairs" aria-label="點讀筆擴充教學">
-              <article className="download-pair">
-                <div className="step"><div className="step-no">1</div><h3>怎麼把音檔放進點讀筆內？</h3><p>下載對應音檔後，依照教材說明存入點讀筆或記憶卡。</p></div>
-                <div className="resource-card">
-                  <div className="resource-label">官方示範影片</div>
-                  <h3>如何新增點讀音檔？</h3>
-                  <div className="resource-frame"><iframe src="https://www.youtube.com/embed/KmwIM4ELHJM?rel=0" title="KIDsREAD 如何新增點讀音檔教學" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /></div>
+            <div className="download-cards" aria-label="點讀筆擴充教學">
+              <article className="step step-unified">
+                <div className="step-head">
+                  <div className="step-no">1</div>
+                  <h3>怎麼把音檔放進點讀筆內？</h3>
+                </div>
+                <p>下載對應音檔後，依照教材說明存入點讀筆或記憶卡。</p>
+                <div className="step-resource">
+                  <div className="resource-label">官方示範影片・如何新增點讀音檔？</div>
+                  <div className="resource-frame">
+                    <iframe
+                      src="https://www.youtube.com/embed/KmwIM4ELHJM?rel=0"
+                      title="KIDsREAD 如何新增點讀音檔教學"
+                      loading="lazy"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowFullScreen
+                    />
+                  </div>
                 </div>
               </article>
-              <article className="download-pair download-pair-recording">
-                <div className="step"><div className="step-no">2</div><h3>怎麼自己錄音在貼紙上？</h3><p>使用錄音貼紙功能，把爸媽的聲音錄進貼紙裡。</p></div>
-                <div className="resource-card">
-                  <div className="resource-label">CJHOUSE 示範影片</div>
-                  <h3>我的點讀筆操作示範</h3>
+
+              <article className="step step-unified">
+                <div className="step-head">
+                  <div className="step-no">2</div>
+                  <h3>怎麼自己錄音在貼紙上？</h3>
+                </div>
+                <p>使用錄音貼紙功能，把爸媽的聲音錄進貼紙裡。</p>
+                <div className="step-resource">
+                  <div className="resource-label">CJHOUSE 示範影片・我的點讀筆操作示範</div>
                   <div className="recording-demo-grid" aria-label="錄音貼紙示範影片">
                     {recordingVideos.map((video) => (
                       <article className="recording-demo" key={video.title}>
@@ -936,13 +1013,23 @@ export default function CjhouseReadingGuide() {
                   </div>
                 </div>
               </article>
-              <article className="download-pair">
-                <div className="step"><div className="step-no">3</div><h3>怎麼找到現成的音檔呢？</h3><p>依商品名稱找到官方音檔與下載入口，之後再補上連結。</p></div>
-                <div className="resource-card">
+
+              <article className="step step-unified">
+                <div className="step-head">
+                  <div className="step-no">3</div>
+                  <h3>怎麼找到現成的音檔呢？</h3>
+                </div>
+                <p>依照書名查找官方音檔與下載入口，開啟試算表查看完整清單。</p>
+                <div className="step-resource">
                   <div className="resource-label">官方音檔清單</div>
-                  <h3>找到現成音檔與下載入口</h3>
-                  <p className="resource-copy">依照書名查找對應音檔，開啟試算表查看完整清單。</p>
-                  <a className="resource-link" href="https://docs.google.com/spreadsheets/d/1lN4j9oOIauiG-XOGSbBgkRVLflr5rTqA/edit?gid=358290917#gid=358290917" target="_blank" rel="noreferrer">開啟音檔清單</a>
+                  <a
+                    className="resource-link"
+                    href="https://docs.google.com/spreadsheets/d/1lN4j9oOIauiG-XOGSbBgkRVLflr5rTqA/edit?gid=358290917#gid=358290917"
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    開啟音檔清單
+                  </a>
                 </div>
               </article>
             </div>
@@ -959,6 +1046,48 @@ export default function CjhouseReadingGuide() {
       </div>
       <footer><div className="wrap footer-inner"><div className="footer-note"><strong>KIDsREAD × CJHOUSE</strong><br />分類選書依本次團購表整理；價格與庫存以團購表最新資訊為準。</div><div>© CJHOUSE 導購頁</div></div></footer>
       <a className="floating-cta external-link" href={FORM_URL} target="_blank" rel="noreferrer">前往團購表單</a>
+      {activeVideo && (
+        <div
+          className="video-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="video-modal-title"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) setActiveVideo(null);
+          }}
+        >
+          <div className="video-modal-dialog">
+            <div className="video-modal-header">
+              <div className="video-modal-heading">
+                <h4 id="video-modal-title">{activeVideo.title}</h4>
+                <small>{activeVideo.subtitle}</small>
+              </div>
+              <button
+                type="button"
+                className="video-modal-close"
+                onClick={() => setActiveVideo(null)}
+                aria-label="關閉示範影片"
+              >
+                <X aria-hidden="true" />
+              </button>
+            </div>
+            <div className="video-modal-body">
+              <video
+                key={activeVideo.videoSrc}
+                className="video-modal-player"
+                controls
+                autoPlay
+                playsInline
+                preload="metadata"
+                poster={activeVideo.image}
+                aria-label={activeVideo.title + " 示範影片"}
+              >
+                <source src={activeVideo.videoSrc} type="video/mp4" />
+              </video>
+            </div>
+          </div>
+        </div>
+      )}
     </main>
   );
 }
