@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Play, ShoppingCart, X } from "lucide-react";
 import { FloatingGroupbuyBtn } from "@/components/floating-groupbuy-btn";
 import { kidsreadFormCatalog } from "../data/kidsread-form-catalog";
@@ -271,19 +271,6 @@ const reasons = [
   { title: "教材融入音樂", items: ["歌曲律動學習前的教材", "邊玩邊熟悉語感"] },
 ];
 
-const reviews = [
-  "一歲半開始接觸四國語言與自然發音系列後，她幾乎每天都會主動點讀，還愛上反問功能，從動物、車車到顏色都能專心探索。",
-  "Busy Day 隨手一點就有不同音效，每次都有新發現，孩子覺得很有趣。",
-  "一支筆就能搭配各種書籍與教材，親子一起玩很投入；熟悉操作後，孩子也能自己點讀。",
-  "教材很多元，不同年齡都能找到適合的內容；錄音貼紙還能讓家裡的書變成點讀書。",
-  "最喜歡 Jane Foster’s 互動硬頁書，翻、拉、推的機關讓孩子邊玩邊讀，互動感十足。",
-];
-
-// 固定一組打散後的順序，讓每次瀏覽都不像制式清單，同時確保 SSR
-// 與瀏覽器第一次 render 使用相同內容，不會造成 hydration mismatch。
-const shuffledReviews = [reviews[2], reviews[4], reviews[1], reviews[3], reviews[0]];
-
-
 function RemoteImage({ src, alt, className }: { src?: string; alt: string; className?: string }) {
   if (!src) return <div className="product-placeholder">封面確認中</div>;
   // eslint-disable-next-line @next/next/no-img-element
@@ -323,15 +310,20 @@ function Countdown() {
   }, []);
 
   if (state?.label === "本團已結束") {
-    return <div className="countdown-bar"><span className="countdown-label">{state.label}</span><strong className="countdown-ended">謝謝支持 💛</strong></div>;
+    return (
+      <div className="hero-schedule-row countdown-bar">
+        <span className="hero-schedule-label countdown-label">{state.label}</span>
+        <strong className="countdown-ended">謝謝支持 💛</strong>
+      </div>
+    );
   }
 
   const values = state ? state.values.map((value, index) => index === 0 ? String(value) : String(value).padStart(2, "0")) : ["--", "--", "--", "--"];
   const labels = ["天", "時", "分", "秒"];
 
   return (
-    <div className="countdown-bar" aria-live="polite">
-      <span className="countdown-label">{state?.label ?? "開團倒數"}</span>
+    <div className="hero-schedule-row countdown-bar" aria-live="polite">
+      <span className="hero-schedule-label countdown-label">{state?.label ?? "開團倒數"}</span>
       <div className="countdown-display">
         {values.map((value, index) => (
           <span className="flip-unit" data-unit={labels[index]} key={labels[index]}>
@@ -700,16 +692,37 @@ function BundleCard({ bundle }: { bundle: (typeof bundles)[number] }) {
   );
 }
 
+const DESKTOP_INITIAL_COUNT = 8;
+const MOBILE_INITIAL_COUNT = 4;
+const LOAD_MORE_STEP = 8;
+
+function subscribeMobileQuery(onStoreChange: () => void) {
+  const media = window.matchMedia("(max-width: 620px)");
+  media.addEventListener("change", onStoreChange);
+  return () => media.removeEventListener("change", onStoreChange);
+}
+
+function getMobileSnapshot() {
+  return window.matchMedia("(max-width: 620px)").matches;
+}
+
+function getMobileServerSnapshot() {
+  return false;
+}
+
 export default function CjhouseReadingGuide() {
   const [category, setCategory] = useState<CategoryKey>("all");
   const [age, setAge] = useState("all");
   const [query, setQuery] = useState("");
-  const [expandedFilterKey, setExpandedFilterKey] = useState<string | null>(null);
+  const [loadMoreState, setLoadMoreState] = useState<{ key: string; extra: number }>({ key: "", extra: 0 });
   const [activeBundleIndex, setActiveBundleIndex] = useState(0);
   const [activeVideo, setActiveVideo] = useState<(typeof videos)[number] | null>(null);
   const bundleGridRef = useRef<HTMLDivElement | null>(null);
+  const isMobile = useSyncExternalStore(subscribeMobileQuery, getMobileSnapshot, getMobileServerSnapshot);
   const filterKey = `${age}|${category}|${query}`;
-  const productsExpanded = expandedFilterKey === filterKey;
+  const extraLoaded = loadMoreState.key === filterKey ? loadMoreState.extra : 0;
+  const initialCount = isMobile ? MOBILE_INITIAL_COUNT : DESKTOP_INITIAL_COUNT;
+  const visibleCount = initialCount + extraLoaded;
 
   useEffect(() => {
     if (!activeVideo) return;
@@ -803,8 +816,11 @@ export default function CjhouseReadingGuide() {
                   <div className="event-meta"><span>滿 2,000 元免運｜未滿運費 100 元｜無提供拆單服務</span></div>
                 </div>
                 <aside className="kidsread-hero-aside" aria-label="團購時間與倒數">
-                  <div className="event-countdown-stack">
-                    <span className="date-pill">12/21–12/28</span>
+                  <div className="hero-schedule-list">
+                    <div className="hero-schedule-row">
+                      <span className="hero-schedule-label">團購時間</span>
+                      <span className="date-pill">12/21 – 12/28</span>
+                    </div>
                     <Countdown />
                   </div>
                 </aside>
@@ -818,23 +834,6 @@ export default function CjhouseReadingGuide() {
                         <strong>{reason.title.replace("非常", "")}</strong>
                         <small>{reasonSummaries[index]}</small>
                       </div>
-                    ))}
-                  </div>
-                </article>
-                <article className="review-panel">
-                  <div className="section-intro unified-section-intro">
-                    <div className="section-title-row">
-                      <h3 className="section-intro-title">好評推薦</h3>
-                      <span className="section-stars" aria-label="五星好評">★★★★★</span>
-                    </div>
-                    <p>家長實際使用後的點讀日常，整理成幾則小小分享。</p>
-                  </div>
-                  <div className="review-list">
-                    {shuffledReviews.map((review, index) => (
-                      <article className="review-bubble" key={review}>
-                        <span className="review-bubble-label">家長分享 0{index + 1}</span>
-                        <p>{review}</p>
-                      </article>
                     ))}
                   </div>
                 </article>
@@ -941,7 +940,11 @@ export default function CjhouseReadingGuide() {
                 </div>
               </div>
             </div>
-            <p className="result-count" aria-live="polite">目前顯示 {filteredProducts.length} 本單品</p>
+            <p className="result-count" aria-live="polite">
+              {filteredProducts.length > visibleCount
+                ? `目前顯示 ${Math.min(visibleCount, filteredProducts.length)} / ${filteredProducts.length} 本單品`
+                : `目前顯示 ${filteredProducts.length} 本單品`}
+            </p>
             {category === "eric-carle" && (
               <div className="eric-feature" aria-label="JY Books Eric Carle 爺爺系列">
                 <div className="eric-poster-wrap"><RemoteImage src="/cjhouse/eric-carle-poster.png" alt="JY Books Eric Carle 爺爺系列介紹" className="eric-poster" /></div>
@@ -953,18 +956,24 @@ export default function CjhouseReadingGuide() {
                 </div>
               </div>
             )}
-            <div className={`product-grid${productsExpanded ? " is-expanded" : " is-collapsed"}`}>
-              {filteredProducts.map((product) => <ProductCard product={product} key={product.title} />)}
+            <div className="product-grid">
+              {filteredProducts.slice(0, visibleCount).map((product) => <ProductCard product={product} key={product.title} />)}
             </div>
-            {filteredProducts.length > 8 && (
-              <button
-                className="product-show-more"
-                type="button"
-                onClick={() => setExpandedFilterKey(productsExpanded ? null : filterKey)}
-                aria-expanded={productsExpanded}
-              >
-                {productsExpanded ? "收合書籍" : "查看更多書籍"}
-              </button>
+            {filteredProducts.length > visibleCount && (
+              <div className="product-show-more-wrap">
+                <button
+                  className="product-show-more"
+                  type="button"
+                  onClick={() =>
+                    setLoadMoreState({
+                      key: filterKey,
+                      extra: extraLoaded + LOAD_MORE_STEP,
+                    })
+                  }
+                >
+                  載入更多書籍（再顯示 {Math.min(LOAD_MORE_STEP, filteredProducts.length - visibleCount)} 本・剩餘 {filteredProducts.length - visibleCount} 本）
+                </button>
+              </div>
             )}
             {filteredProducts.length === 0 && <p className="empty-results">找不到符合的書，換個中文、英文或分類關鍵字試試看。</p>}
           </div>
