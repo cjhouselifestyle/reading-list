@@ -1,8 +1,8 @@
-:root {
+.kidsread-page {
   --ink: #493a31;
   --muted: #8b786b;
-  --cream: #fffaf3;
-  --paper: #f3ebe1;
+  --cream: #f7f5f1;
+  --paper: #f0e8df;
   --peach: #d9ad8d;
   --coral: #b98263;
   --mint: #d8c8b9;
@@ -11,26 +11,20 @@
   --line: rgba(73, 58, 49, 0.13);
   --shadow: 0 16px 40px rgba(121, 91, 70, 0.11);
   --radius: 24px;
-}
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-.page {
+  color: var(--ink);
+  background: #f7f5f1;
+  overflow-x: hidden;
   font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+  font-size: 14px;
+  line-height: 1.65;
+  letter-spacing: 0.012em;
   -webkit-font-smoothing: auto;
   -moz-osx-font-smoothing: auto;
 }
-body {
-  margin: 0;
-  color: var(--ink);
-  background: var(--paper);
-  overflow-x: hidden;
-  font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
-  font-size: 16px;
-  line-height: 1.65;
-}
-a { color: inherit; text-decoration: none; }
-button, input { font: inherit; }
-button { cursor: pointer; }
+html { scroll-behavior: smooth; }
+.kidsread-page a { color: inherit; text-decoration: none; }
+.kidsread-page button, .kidsread-page input { font: inherit; }
+.kidsread-page button { cursor: pointer; }
 .site-header {
   position: sticky;
   top: 0;
@@ -62,8 +56,8 @@ button { cursor: pointer; }
 .hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 56px; }
 .hero-art { order: -1; }
 .eyebrow { display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px; border: 1px solid rgba(61, 46, 38, 0.15); border-radius: 999px; background: rgba(255, 250, 244, 0.52); color: var(--ink); font-size: 0.83rem; font-weight: 900; letter-spacing: 0.06em; }
-h1, h2, h3, p { margin-top: 0; }
-h1 { max-width: 680px; margin: 18px 0 18px; font-size: clamp(2.45rem, 5vw, 4.8rem); line-height: 1.12; letter-spacing: -0.06em; }
+.kidsread-page h1, .kidsread-page h2, .kidsread-page h3, .kidsread-page p { margin-top: 0; }
+.kidsread-page h1 { max-width: 680px; margin: 18px 0 18px; font-size: clamp(2.45rem, 5vw, 4.8rem); line-height: 1.12; letter-spacing: -0.06em; }
 .hero-copy { max-width: 600px; color: #4f372d; font-size: 1.08rem; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 28px; }
 .hero .primary-cta { color: var(--ink); background: #fffaf4; }
@@ -85,7 +79,7 @@ h1 { max-width: 680px; margin: 18px 0 18px; font-size: clamp(2.45rem, 5vw, 4.8re
 .section { padding: 72px 0; }
 .section-head { display: flex; align-items: end; justify-content: space-between; gap: 28px; margin-bottom: 32px; }
 .section-kicker { margin-bottom: 9px; color: var(--coral); font-size: 0.82rem; font-weight: 900; letter-spacing: 0.14em; }
-h2 { margin-bottom: 0; font-size: clamp(2rem, 4vw, 3.45rem); line-height: 1.15; letter-spacing: -0.05em; }
+.kidsread-page h2 { margin-bottom: 0; font-size: clamp(2rem, 4vw, 3.45rem); line-height: 1.15; letter-spacing: -0.05em; }
 .section-intro { max-width: 510px; margin-bottom: 0; color: var(--muted); }
 .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .feature { min-height: 220px; padding: 22px 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--cream); box-shadow: 0 8px 24px rgba(85,54,37,0.05); }
@@ -434,7 +428,7 @@ h2 { margin-bottom: 0; font-size: clamp(2rem, 4vw, 3.45rem); line-height: 1.15; 
 .bottom-cta h2 { margin-bottom: 2px; font-size: 1.05rem; letter-spacing: -0.02em; }
 .bottom-cta p { margin-bottom: 0; color: rgba(255,250,244,0.74); font-size: 0.85rem; }
 .bottom-cta .primary-cta { color: #fffaf4; background: #a96f4f; }
-footer { padding: 26px 0 100px; color: var(--muted); background: var(--cream); font-size: 0.85rem; }
+.kidsread-page footer { padding: 26px 0 100px; color: var(--muted); background: var(--cream); font-size: 0.85rem; }
 .footer-inner { display: flex; justify-content: space-between; gap: 20px; }
 @container guide-page (max-width: 920px) {
   .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -444,10 +438,9 @@ footer { padding: 26px 0 100px; color: var(--muted); background: var(--cream); f
 .restore-toast.show { transform: translateY(0); }
 .restore-toast button { padding: 8px 11px; border: 0; border-radius: 999px; color: #fff; background: var(--coral); font-weight: 900; }
 .floating-cta { position: fixed; z-index: 15; right: 20px; bottom: 20px; display: none; padding: 13px 18px; border-radius: 999px; color: #fff; background: var(--ink); box-shadow: var(--shadow); font-weight: 900; }
-body { font-size: 14px; letter-spacing: 0.012em; }
-h1, h2, h3 { font-weight: 700; letter-spacing: -0.025em; }
-h1 { font-size: clamp(1.95rem, 4vw, 3.45rem); }
-h2 { font-size: clamp(1.55rem, 3.1vw, 2.5rem); }
+.kidsread-page h1, .kidsread-page h2, .kidsread-page h3 { font-weight: 700; letter-spacing: -0.025em; }
+.kidsread-page h1 { font-size: clamp(1.95rem, 4vw, 3.45rem); }
+.kidsread-page h2 { font-size: clamp(1.55rem, 3.1vw, 2.5rem); }
 .brand { font-weight: 700; }
 .brand small { font-size: 0.62rem; font-weight: 600; }
 .nav { font-size: 0.82rem; font-weight: 600; }
@@ -490,7 +483,7 @@ h2 { font-size: clamp(1.55rem, 3.1vw, 2.5rem); }
   .main-container > .wrap,
   .main-container > section > .wrap { width: calc(100% - 24px); }
   .hero { padding: 58px 0 48px; }
-  h1 { font-size: 2.3rem; }
+  .kidsread-page h1 { font-size: 2.3rem; }
   .hero-art { min-height: 250px; }
   .hero-card { inset: 4px 0 0; }
   .pen { transform: rotate(25deg) scale(.82); }
@@ -578,7 +571,7 @@ h2 { font-size: clamp(1.55rem, 3.1vw, 2.5rem); }
   .review-bubble.review-shift-low,
   .review-bubble.review-shift-high { margin-top: 0; margin-left: 0; transform: none; }
   .review-bubble p { font-size: 0.82rem; }
-  footer { padding-bottom: 90px; }
+  .kidsread-page footer { padding-bottom: 90px; }
 }
 
 /* Keep the official resources in one column and the two CJHOUSE videos beside them. */
@@ -635,27 +628,12 @@ h2 { font-size: clamp(1.55rem, 3.1vw, 2.5rem); }
   .download-pair .resource-card h3 { white-space: nowrap; text-overflow: ellipsis; }
 }
 
-.more-questions-link { display: inline-flex; align-items: center; margin-top: 18px; padding: 9px 14px; border: 1px solid var(--coral); border-radius: 999px; color: var(--coral); background: #fffaf4; font-size: 12px; font-weight: 400; }
+.more-questions-link { display: inline-flex; align-items: center; margin-top: 18px; padding: 10px 18px; border: 1px solid var(--coral); border-radius: 999px; color: var(--coral); background: #fffaf4; font-size: 0.875rem; font-weight: 700; transition: background .2s ease, color .2s ease; }
 .more-questions-link:hover { color: #fffaf4; background: var(--coral); }
 
-/* The guide uses two clear heading levels and one light body size throughout. */
-.page { font-size: 12px; }
-.page h1, .page h2 { font-size: 16px !important; font-weight: 700 !important; line-height: 1.35; }
-.page h3, .page h4 { font-size: 14px !important; font-weight: 700 !important; line-height: 1.4; }
-.page p, .page li, .page small, .page label, .page input, .page button, .page .product-tags span, .page .bundle-age, .page .event-subtitle, .page .event-meta, .page .countdown-label, .page .flip-label, .page .resource-label, .page .resource-copy { font-size: 12px !important; font-weight: 400 !important; }
+/* Keep list checkmarks bold without forcing tiny desktop typography. */
 .page .product-highlights li::before, .page .cj-recommend-highlights li::before, .page .bundle-list li::before { font-weight: 700; }
-.page .reason-number, .page .step-no { font-size: 12px !important; font-weight: 700 !important; }
-.page .product-body h3, .page .cj-recommend-card h4, .page .bundle-card h3, .page .resource-card h3, .page .step h3, .page .eric-products-head h3 { font-size: 14px !important; font-weight: 700 !important; }
-.page .event-card h2,
-.page .section-intro-title,
-.page .reason-panel > h3,
-.page .step h3,
-.page .resource-card h3,
-.page .cj-recommend-card h4,
-.page .product-body h3,
-.page .bundle-card h3,
-.page .eric-products-head h3,
-.page .cj-demo-card strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.page .reason-number, .page .step-no { font-weight: 700; }
 
 /* Mobile layout: keep the page breathable and prevent the hero metadata from colliding. */
 .product-show-more {
@@ -1123,4 +1101,412 @@ h2 { font-size: clamp(1.55rem, 3.1vw, 2.5rem); }
   }
   .step-unified { padding: 14px; }
   .step-unified .recording-demo-grid { gap: 10px; }
+}
+
+/* Site shell integration: match shared Navbar, #f7f5f1 canvas, max-w-6xl container, and Footer */
+.kidsread-page .main-container {
+  width: min(1152px, 100%);
+  margin: 0 auto;
+  padding-bottom: 5.5rem;
+  background: transparent;
+  box-shadow: none;
+}
+.kidsread-page .main-container > .wrap,
+.kidsread-page .main-container > section > .wrap {
+  width: min(1104px, calc(100% - 48px));
+}
+.kidsread-page .event-section,
+.kidsread-page .bundle-section,
+.kidsread-page .rank-section,
+.kidsread-page .shop-section {
+  background: transparent;
+}
+.kidsread-page .download {
+  margin-top: 8px;
+  border-radius: 24px;
+  background: #f0e8df;
+}
+.kidsread-page .kidsread-disclaimer {
+  margin: 24px auto 0;
+  padding: 0 24px;
+  color: #77716b;
+  font-size: 12px !important;
+  line-height: 1.6;
+  text-align: center;
+}
+
+@media (max-width: 620px) {
+  .kidsread-page .main-container {
+    width: 100%;
+    padding-bottom: 5rem;
+  }
+  .kidsread-page .main-container > .wrap,
+  .kidsread-page .main-container > section > .wrap {
+    width: calc(100% - 24px);
+  }
+  .kidsread-page .download {
+    border-radius: 0;
+  }
+  .kidsread-page .kidsread-disclaimer {
+    margin-top: 20px;
+    padding: 0 16px;
+  }
+}
+
+/* Editorial Hero Card (matching /toys & /plantoys structure in KidsRead warm palette) + unified site typography */
+.kidsread-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(240px, 1fr);
+  gap: 28px;
+  align-items: center;
+  margin-bottom: 28px;
+  padding: 40px 44px;
+  border-radius: 1.6rem;
+  color: #fffaf3;
+  background: linear-gradient(135deg, #493a31 0%, #61493c 100%);
+  box-shadow: 0 12px 30px rgba(73, 58, 49, 0.14);
+}
+.kidsread-hero-main { min-width: 0; }
+.kidsread-hero-kicker {
+  margin: 0 0 10px;
+  color: #e4cfc0;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+.kidsread-page .kidsread-hero h1 {
+  max-width: none;
+  margin: 0;
+  color: #fffaf3;
+  font-family: Georgia, "Noto Serif TC", "Songti TC", serif;
+  font-size: clamp(2.1rem, 4.2vw, 3.25rem);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.kidsread-hero-subtitle {
+  max-width: 36rem;
+  margin: 16px 0 0;
+  color: #f4e8d8;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+.kidsread-page .kidsread-hero .event-meta {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  margin: 18px 0 0;
+  padding: 7px 14px;
+  border: 1px solid rgba(255, 250, 243, 0.18);
+  border-radius: 999px;
+  color: #f5e6d8;
+  background: rgba(255, 250, 243, 0.1);
+  font-size: 0.84rem;
+  white-space: nowrap;
+}
+.kidsread-hero-aside {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  padding-left: 28px;
+  border-left: 1px solid rgba(255, 250, 243, 0.22);
+}
+.kidsread-hero .event-countdown-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+.kidsread-hero .date-pill {
+  padding: 6px 14px;
+  border: 1px solid rgba(255, 250, 243, 0.22);
+  border-radius: 999px;
+  color: #fffaf3;
+  background: rgba(185, 130, 99, 0.45);
+  font-size: 0.875rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.kidsread-hero .countdown-label {
+  color: #e9d7c7;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.kidsread-hero .flip-number {
+  min-width: 2.1ch;
+  padding: 4px 7px;
+  border: 0;
+  border-radius: 8px;
+  color: #493a31;
+  background: #fffaf3;
+  font-size: 1.55rem;
+  font-weight: 900;
+  box-shadow: 0 4px 12px rgba(24, 15, 10, 0.22);
+}
+.kidsread-hero .flip-label {
+  color: #e9d7c7;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+.kidsread-hero .countdown-ended {
+  color: #f5e4c8;
+  font-size: 1.2rem;
+}
+
+/* Desktop & site-wide typography parity with /toys and /plantoys */
+.kidsread-page .unified-section-intro .section-intro-title,
+.kidsread-page .section-head h2 {
+  color: #37332f;
+  font-size: 1.75rem !important;
+  font-weight: 900 !important;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+.kidsread-page .unified-section-intro > p {
+  margin-top: 8px;
+  color: #77716b;
+  font-size: 0.95rem !important;
+  line-height: 1.65;
+}
+.kidsread-page .section-title-row .section-stars {
+  font-size: 1.05rem;
+}
+.kidsread-page .reason-panel > h3 {
+  margin-bottom: 14px;
+  color: var(--coral);
+  font-size: 1.15rem !important;
+  font-weight: 800 !important;
+}
+.kidsread-page .reason-note {
+  padding: 16px 18px;
+}
+.kidsread-page .reason-note strong {
+  font-size: 1rem !important;
+  font-weight: 800;
+}
+.kidsread-page .reason-note small {
+  font-size: 0.85rem !important;
+  line-height: 1.55;
+}
+.kidsread-page .review-bubble p {
+  font-size: 0.92rem;
+  line-height: 1.6;
+}
+.kidsread-page .bundle-age {
+  font-size: 0.78rem;
+}
+.kidsread-page .bundle-card h3 {
+  font-size: 1.08rem !important;
+  font-weight: 800;
+}
+.kidsread-page .bundle-list {
+  font-size: 0.86rem !important;
+  line-height: 1.55;
+}
+.kidsread-page .bundle-price {
+  font-size: 1.12rem;
+}
+.kidsread-page .cj-recommend-card h4 {
+  font-size: 1.08rem !important;
+  font-weight: 800;
+  white-space: normal;
+  overflow: visible;
+}
+.kidsread-page .cj-recommend-tags span {
+  font-size: 0.76rem;
+}
+.kidsread-page .cj-recommend-highlights,
+.kidsread-page .cj-recommend-card p {
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+.kidsread-page .cj-video-trigger {
+  padding: 8px 14px;
+  font-size: 0.82rem !important;
+}
+.kidsread-page .search input {
+  font-size: 0.92rem;
+}
+.kidsread-page .filter-group h3 {
+  font-size: 1rem !important;
+  font-weight: 800;
+}
+.kidsread-page .pill {
+  padding: 8px 16px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+.kidsread-page .result-count {
+  font-size: 0.875rem;
+}
+.kidsread-page .product-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.kidsread-page .product-tags span {
+  font-size: 0.74rem;
+}
+.kidsread-page .product-body h3 {
+  font-size: 1rem !important;
+  font-weight: 800;
+  white-space: normal;
+}
+.kidsread-page .product-body p,
+.kidsread-page .product-highlights {
+  font-size: 0.84rem;
+  line-height: 1.55;
+}
+.kidsread-page .step-head h3 {
+  font-size: 1.02rem !important;
+  font-weight: 800;
+}
+.kidsread-page .step-unified > p {
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.kidsread-page .step-resource .resource-label {
+  font-size: 0.78rem !important;
+}
+.kidsread-page .step-resource .resource-link {
+  font-size: 0.86rem !important;
+}
+.kidsread-page .step-unified .recording-demo strong {
+  font-size: 0.86rem !important;
+}
+.kidsread-page .step-unified .recording-demo small {
+  font-size: 0.78rem !important;
+}
+
+@media (max-width: 1024px) {
+  .kidsread-page .product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .kidsread-hero {
+    padding: 32px 28px;
+  }
+}
+
+@media (max-width: 780px) {
+  .kidsread-hero {
+    grid-template-columns: 1fr;
+    gap: 18px;
+    padding: 26px 22px;
+  }
+  .kidsread-hero-aside {
+    align-items: flex-end;
+    padding-left: 0;
+    padding-top: 16px;
+    border-left: 0;
+    border-top: 1px solid rgba(255, 250, 243, 0.22);
+  }
+  .kidsread-hero .event-countdown-stack {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 620px) {
+  .kidsread-hero {
+    margin-bottom: 20px;
+    padding: 22px 18px;
+    border-radius: 1.35rem;
+    gap: 14px;
+  }
+  .kidsread-hero-kicker {
+    margin-bottom: 6px;
+    font-size: 10px;
+    letter-spacing: 2px;
+  }
+  .kidsread-page .kidsread-hero h1 {
+    font-size: 1.75rem !important;
+    line-height: 1.2;
+  }
+  .kidsread-hero-subtitle {
+    margin-top: 10px;
+    font-size: 0.84rem;
+    line-height: 1.55;
+  }
+  .kidsread-page .kidsread-hero .event-meta {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    margin-top: 14px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    font-size: clamp(9.5px, 2.75vw, 11.5px) !important;
+    white-space: nowrap;
+  }
+  .kidsread-hero-aside {
+    padding-top: 12px;
+  }
+  .kidsread-hero .event-countdown-stack {
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+  }
+  .kidsread-hero .date-pill {
+    padding: 4px 10px;
+    font-size: 0.72rem;
+  }
+  .kidsread-hero .countdown-label {
+    font-size: 0.68rem !important;
+  }
+  .kidsread-hero .flip-number {
+    min-width: 1.85ch;
+    padding: 3px 5px;
+    font-size: 1rem;
+  }
+  .kidsread-hero .flip-label {
+    font-size: 0.65rem !important;
+  }
+
+  .kidsread-page .unified-section-intro .section-intro-title,
+  .kidsread-page .section-head h2 {
+    font-size: 1.25rem !important;
+  }
+  .kidsread-page .unified-section-intro > p {
+    font-size: 0.82rem !important;
+  }
+  .kidsread-page .reason-panel > h3 {
+    font-size: 0.95rem !important;
+  }
+  .kidsread-page .reason-note {
+    padding: 11px 10px;
+  }
+  .kidsread-page .reason-note strong {
+    font-size: 0.84rem !important;
+  }
+  .kidsread-page .reason-note small {
+    font-size: 0.74rem !important;
+  }
+  .kidsread-page .review-bubble p {
+    font-size: 0.84rem;
+  }
+  .kidsread-page .pill {
+    padding: 6px 12px;
+    font-size: 0.78rem;
+  }
+  .kidsread-page .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .kidsread-page .product-body h3 {
+    font-size: 0.86rem !important;
+  }
+  .kidsread-page .product-body p,
+  .kidsread-page .product-highlights {
+    font-size: 0.75rem;
+  }
+  .kidsread-page .step-head h3 {
+    font-size: 0.92rem !important;
+  }
+  .kidsread-page .step-unified > p {
+    font-size: 0.8rem;
+  }
 }

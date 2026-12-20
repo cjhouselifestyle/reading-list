@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Play, ShoppingCart, X } from "lucide-react";
+import { FloatingGroupbuyBtn } from "@/components/floating-groupbuy-btn";
 import { kidsreadFormCatalog } from "../data/kidsread-form-catalog";
 import "./cjhouse-reading-guide.css";
 
@@ -786,27 +787,28 @@ export default function CjhouseReadingGuide() {
   ];
 
   return (
-    <main id="top" className="page">
-      <div className="main-container">
-        <section className="hero-banner" aria-label="親子點讀閱讀主視覺">
-          <RemoteImage src="/cjhouse/hero-banner.png" alt="繪本、點讀筆與故事小卡的親子閱讀情境" />
-          <div className="hero-banner-copy">CJHOUSE × KIDsREAD</div>
-        </section>
-
+    <>
+      <div id="top" className="page kidsread-page">
+        <div className="main-container">
         <section className="event-section" id="event">
           <div className="wrap">
             <div className="event-card">
-              <div className="event-head-row">
-                <div className="event-head-copy">
-                  <h2>我們的命定點讀筆團</h2>
-                  <p className="event-subtitle">依照孩子的喜好選擇適合的書籍</p>
+              <div className="kidsread-hero">
+                <div className="kidsread-hero-main">
+                  <p className="kidsread-hero-kicker">CJHOUSE × KIDsREAD · LISTEN &amp; READ</p>
+                  <h1>我們的命定點讀筆團</h1>
+                  <p className="kidsread-hero-subtitle">
+                    依照孩子的喜好與年齡，挑出最適合親子一起玩的點讀筆、分齡套組與繪本。
+                  </p>
+                  <div className="event-meta"><span>滿 2,000 元免運｜未滿運費 100 元｜無提供拆單服務</span></div>
                 </div>
-                <div className="event-countdown-stack">
-                  <span className="date-pill">12/21–12/28</span>
-                  <Countdown />
-                </div>
+                <aside className="kidsread-hero-aside" aria-label="團購時間與倒數">
+                  <div className="event-countdown-stack">
+                    <span className="date-pill">12/21–12/28</span>
+                    <Countdown />
+                  </div>
+                </aside>
               </div>
-              <div className="event-meta"><span>滿 2,000 元免運｜未滿運費 100 元｜無提供拆單服務</span></div>
               <div className="reason-review-grid" id="why">
                 <article className="reason-panel">
                   <h3>研究了好久，為什麼我們最後依然選 KIDsREAD？</h3>
@@ -1037,16 +1039,11 @@ export default function CjhouseReadingGuide() {
           </div>
         </section>
 
-        <section className="bottom-cta">
-          <div className="wrap bottom-cta-inner">
-            <div><h2>KIDsREAD × CJHOUSE 專屬團購</h2><p>選好商品直接前往表單；回來時會保留剛剛的瀏覽位置。</p></div>
-            <a className="primary-cta external-link" href={FORM_URL} target="_blank" rel="noreferrer">前往下單 →</a>
-          </div>
-        </section>
-      </div>
-      <footer><div className="wrap footer-inner"><div className="footer-note"><strong>KIDsREAD × CJHOUSE</strong><br />分類選書依本次團購表整理；價格與庫存以團購表最新資訊為準。</div><div>© CJHOUSE 導購頁</div></div></footer>
-      <a className="floating-cta external-link" href={FORM_URL} target="_blank" rel="noreferrer">前往團購表單</a>
-      {activeVideo && (
+          <p className="kidsread-disclaimer">
+            分類選書依本次團購表整理；最新品項、價格與庫存以團購表最新資訊為準。
+          </p>
+        </div>
+        {activeVideo && (
         <div
           className="video-modal-backdrop"
           role="dialog"
@@ -1085,9 +1082,11 @@ export default function CjhouseReadingGuide() {
                 <source src={activeVideo.videoSrc} type="video/mp4" />
               </video>
             </div>
+            </div>
           </div>
-        </div>
-      )}
-    </main>
+        )}
+      </div>
+      <FloatingGroupbuyBtn />
+    </>
   );
 }
