@@ -129,6 +129,7 @@ type CjProduct = {
   category: CategoryKey;
   tags: string[];
   lowStock?: boolean;
+  soldOut?: boolean;
   discount?: string;
   highlights?: string[];
   highlightNote?: string;
@@ -276,7 +277,15 @@ function RemoteImage({ src, alt, className }: { src?: string; alt: string; class
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={src} alt={alt} loading="lazy" className={className} />;
 }
-function CartLink({ label = "前往團購表單", productTitle }: { label?: string; productTitle?: string }) {
+function CartLink({ label = "前往團購表單", productTitle, disabled = false }: { label?: string; productTitle?: string; disabled?: boolean }) {
+  if (disabled) {
+    return (
+      <button className="buy-link buy-link-disabled" type="button" disabled aria-label="已售完" title="已售完">
+        <ShoppingCart aria-hidden="true" />
+      </button>
+    );
+  }
+
   return (
     <a className="buy-link" href={productTitle ? getGroupBuyItemUrl(productTitle) : FORM_URL} target="_blank" rel="noreferrer" aria-label={label} title={label}>
       <ShoppingCart aria-hidden="true" />
@@ -641,7 +650,7 @@ const formProducts: CjProduct[] = kidsreadFormCatalog.map((item) => {
     category: item.category as CategoryKey,
     tags: highlightDetails?.tags ?? [categoryLabel],
     image: item.image,
-    lowStock: item.title.includes("JY Phonics Readers"),
+    soldOut: item.title.includes("JY Phonics Readers"),
     highlights: highlightDetails?.highlights ?? getCatalogHighlights(item.title, item.category, catalogBookDescriptions[item.title] ?? getCatalogRecommendation(item.title, item.category)),
     highlightNote: highlightDetails?.highlightNote,
   };
@@ -656,10 +665,11 @@ const kidsreadCatalog: CjProduct[] = [...formProducts].sort((a, b) => {
 
 function ProductCard({ product }: { product: CjProduct }) {
   return (
-    <article className="product-card">
+    <article className={`product-card${product.soldOut ? " is-sold-out" : ""}`}>
       <div className="product-art">
         {product.discount && <span className="product-discount promo-chip">{product.discount}</span>}
-        {product.lowStock && <span className="low-stock-badge">數量極低・即將完售</span>}
+        {product.soldOut && <span className="sold-out-badge">已售完</span>}
+        {product.lowStock && !product.soldOut && <span className="low-stock-badge">數量極低・即將完售</span>}
         <RemoteImage src={product.image} alt={product.title} />
       </div>
       <div className="product-body">
@@ -671,7 +681,7 @@ function ProductCard({ product }: { product: CjProduct }) {
             {product.highlightNote && <p className="product-highlight-note">{product.highlightNote}</p>}
           </>
         ) : <p>{product.description}</p>}
-        <div className="product-bottom product-bottom-cart-only"><CartLink productTitle={product.title} label={product.title + " 前往團購表單"} /></div>
+        <div className="product-bottom product-bottom-cart-only"><CartLink productTitle={product.title} label={product.title + " 前往團購表單"} disabled={product.soldOut} /></div>
       </div>
     </article>
   );
