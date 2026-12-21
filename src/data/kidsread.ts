@@ -23,6 +23,7 @@ export type KidsReadProduct = {
   category: Exclude<KidsReadCategoryKey, "all">;
   tags: string[];
   lowStock?: boolean;
+  soldOut?: boolean;
   highlights?: string[];
   highlightNote?: string;
 };
@@ -611,7 +612,7 @@ export const KIDSREAD_CATALOG: KidsReadProduct[] = [
     age: "5 歲以上",
     category: "phonics",
     tags: ["自然發音", "點讀教材"],
-    lowStock: true,
+    soldOut: true,
     image: "https://cdn.groupbuyforms.com/upload/images/vcf/16/576/16c969311ca44e1e9178d51968a99272.jpg",
   },
   {
